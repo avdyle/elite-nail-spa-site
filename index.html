@@ -145,6 +145,13 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 .tgl.on{background:var(--graphite)}.tgl.on::after{left:19px}
 .adm{display:none}.adm.on{display:block}
 @media (max-width:1000px){.hero{grid-template-columns:1fr}.hero .panel{justify-self:start}.grid{grid-template-columns:repeat(2,1fr)}.bookwrap,.two{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.admin{grid-template-columns:70px 1fr}.side button span.l{display:none}.side .logo,.side .me{display:none}.nav nav a{display:none}}
+
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.shot{position:relative;aspect-ratio:4/5;border-radius:18px;border:1px solid var(--silver);overflow:hidden;background:linear-gradient(145deg,#fff,#d9dce1);display:grid;place-items:center;color:var(--steel);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot.wide{grid-column:span 2;aspect-ratio:auto}
+.hero.hasimg{background-size:cover;background-position:center}
+@media (max-width:1000px){.gallery{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -161,7 +168,7 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
   <div class="site noscroll" id="siteScroll">
     <div class="nav">
       <div class="logo">Elite Nail Spa<small>Annapolis</small></div>
-      <nav><a data-jump="services">Services</a><a data-jump="visit">Visit</a><a data-jump="book" class="btn" style="color:#fff">Book Now</a></nav>
+      <nav><a data-jump="services">Services</a><a data-jump="gallery">Gallery</a><a data-jump="visit">Visit</a><a data-jump="book" class="btn" style="color:#fff">Book Now</a></nav>
     </div>
     <div class="hero">
       <div>
@@ -198,6 +205,11 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
           <div class="ok" id="wok" hidden></div>
         </div>
       </div>
+    </div>
+
+    <div class="sec" id="gallery">
+      <h2>Gallery</h2><p class="sub">A look at our space and our work.</p>
+      <div class="gallery" id="gal"></div>
     </div>
 
     <div class="sec" id="visit">
@@ -402,6 +414,17 @@ function renderCal(){
   $("#calbody").innerHTML=html;
 }
 
+/* photos: drop files into /photos named hero.jpg and gallery-1.jpg to gallery-6.jpg; placeholders show until they exist */
+(function(){
+  const g=document.getElementById("gal");
+  for(let i=1;i<=6;i++){
+    const f=document.createElement("figure");f.className="shot"+(i===1?" wide":"");f.textContent="Photo "+i;
+    const im=new Image();im.alt="Elite Nail Spa Annapolis photo "+i;im.loading="lazy";
+    im.onload=()=>{f.textContent="";f.appendChild(im)};im.src="photos/gallery-"+i+".jpg";
+    g.appendChild(f);
+  }
+  const h=new Image();h.onload=()=>{const el=document.querySelector(".hero");el.classList.add("hasimg");el.style.backgroundImage="linear-gradient(90deg,rgba(255,255,255,.92),rgba(255,255,255,.55)),url(photos/hero.jpg)"};h.src="photos/hero.jpg";
+})();
 wCats();wGrid();wDates();wSum();renderAdmin();
 </script>
 </body>
