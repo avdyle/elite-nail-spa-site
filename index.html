@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elite Nail Spa Website and Owner View</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a switcher on top flips between a desktop browser frame (client website) and an owner admin app (overview, week calendar, services). White and silver with a graphite accent. */
+:root{
+  --paper:#ffffff;--mist:#f4f5f7;--silver:#c9cdd3;--steel:#7d848e;--graphite:#23262b;
+  --line:#e3e5e9;--ok:#2f7d55;--warn:#a2691a;--bad:#a43c3c;
+  --display:"Fraunces","Times New Roman",serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#e9eaed;font-family:var(--body);color:var(--graphite);display:flex;flex-direction:column;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--graphite);outline-offset:2px}
+.noscroll{scrollbar-width:none;-ms-overflow-style:none}
+.noscroll::-webkit-scrollbar{display:none;width:0;height:0}
+
+.switch{flex:none;display:flex;gap:6px;justify-content:center;padding:12px 16px 4px}
+.switch button{padding:9px 20px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--silver);background:var(--paper)}
+.switch button.on{background:var(--graphite);color:#fff;border-color:var(--graphite)}
+.stage{flex:1;min-height:0;padding:10px 16px 16px;display:flex}
+.screen{flex:1;min-width:0;display:none;background:var(--paper);border-radius:16px;border:1px solid var(--silver);overflow:hidden;flex-direction:column;box-shadow:0 18px 50px rgba(20,24,30,.14)}
+.screen.on{display:flex}
+
+/* browser chrome */
+.chrome{flex:none;display:flex;align-items:center;gap:14px;padding:10px 14px;background:var(--mist);border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:var(--silver)}
+.url{flex:1;max-width:520px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:12px;color:var(--steel);text-align:center}
+
+/* website */
+.site{flex:1;min-height:0;overflow-y:auto}
+.nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:18px 48px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+.logo{font-family:var(--display);font-weight:300;font-size:20px;letter-spacing:.2em;text-transform:uppercase;line-height:1.15}
+.logo small{display:block;font-family:var(--body);font-size:10px;letter-spacing:.36em;color:var(--steel);font-weight:600;margin-top:3px}
+.nav nav{display:flex;gap:30px;align-items:center;font-size:13px;font-weight:600}
+.nav nav a{color:var(--graphite);text-decoration:none;cursor:pointer;border-bottom:1px solid transparent;padding-bottom:2px}
+.nav nav a:hover{border-color:var(--silver)}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--graphite);color:#fff;border-radius:999px;padding:12px 24px;font-weight:600;font-size:13.5px}
+.btn.ghost{background:transparent;color:var(--graphite);border:1px solid var(--graphite)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.hero{margin:28px 48px 0;border-radius:28px;border:1px solid var(--silver);padding:76px 64px;background:linear-gradient(150deg,#fff 0%,#eceef1 50%,#d3d7dc 100%);display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center;position:relative;overflow:hidden}
+.hero h1{font-family:var(--display);font-weight:300;font-size:56px;line-height:1.04;text-wrap:balance;margin:12px 0 16px}
+.hero p{font-size:16px;line-height:1.55;color:#4a4f57;max-width:44ch;margin-bottom:26px}
+.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--steel);font-weight:700}
+.hero .panel{justify-self:end;width:300px;background:rgba(255,255,255,.75);border:1px solid var(--silver);border-radius:22px;padding:20px;font-size:13.5px;line-height:1.7}
+.hero .panel b{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--steel);margin-bottom:6px}
+.sec{padding:64px 48px 0}
+.sec h2{font-family:var(--display);font-weight:300;font-size:36px;margin-bottom:6px}
+.sec .sub{color:var(--steel);font-size:14px;margin-bottom:26px}
+.cats{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.chip{font-size:12.5px;font-weight:600;border:1px solid var(--silver);border-radius:999px;padding:8px 16px}
+.chip.on{background:var(--graphite);color:#fff;border-color:var(--graphite)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.svc{border:1px solid var(--silver);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.svc h3{font-size:15.5px;font-weight:600}
+.svc p{font-size:12.5px;line-height:1.45;color:#5b616a;flex:1}
+.svc .meta{font-size:12px;color:var(--steel)}
+.svc .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:600;font-size:14px}
+.pill{font-size:12px;font-weight:600;border:1px solid var(--graphite);border-radius:999px;padding:7px 14px;white-space:nowrap}
+.pill.sel{background:var(--graphite);color:#fff}
+.bookwrap{display:grid;grid-template-columns:1.4fr 1fr;gap:26px;align-items:start}
+.card{border:1px solid var(--silver);border-radius:20px;padding:22px}
+.card h3{font-family:var(--display);font-weight:300;font-size:22px;margin-bottom:12px}
+.dates{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.date{flex:none;width:58px;padding:10px 0;border:1px solid var(--silver);border-radius:14px;text-align:center}
+.date small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel)}
+.date strong{display:block;font-size:18px;font-weight:600;margin:2px 0}
+.date.on{background:var(--graphite);color:#fff;border-color:var(--graphite)}.date.on small{color:#c9cdd3}
+.date[disabled]{opacity:.35;cursor:not-allowed}
+.times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.time{border:1px solid var(--silver);border-radius:12px;padding:10px 0;font-size:13px;font-weight:600;text-align:center}
+.time.on{background:var(--graphite);color:#fff;border-color:var(--graphite)}
+.time[disabled]{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.field{display:grid;gap:5px;margin-top:12px}
+.field label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--steel);font-weight:700}
+.field input,.field select{height:44px;border:1px solid var(--silver);border-radius:12px;padding:0 14px;font-size:14px;background:var(--paper);width:100%}
+.sum div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px}
+.sum .tot{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-weight:700}
+.note{font-size:12px;color:var(--steel);line-height:1.5;margin-top:10px}
+.ok{background:var(--mist);border-radius:14px;padding:14px;font-size:13.5px;line-height:1.5;margin-top:12px}
+.sfoot{margin-top:64px;border-top:1px solid var(--line);padding:26px 48px;display:flex;justify-content:space-between;font-size:12px;color:var(--steel)}
+
+/* admin */
+.admin{flex:1;min-height:0;display:grid;grid-template-columns:220px 1fr}
+.side{background:var(--mist);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.side .logo{font-size:15px;padding:0 10px 18px}
+.side button{text-align:left;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:600;color:#4a4f57;display:flex;justify-content:space-between;align-items:center}
+.side button.on{background:var(--paper);color:var(--graphite);box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line)}
+.badge{background:var(--graphite);color:#fff;border-radius:999px;font-size:11px;padding:2px 8px}
+.side .me{margin-top:auto;font-size:12px;color:var(--steel);padding:10px}
+.main{min-width:0;min-height:0;overflow-y:auto;padding:26px 30px 30px}
+.main h2{font-family:var(--display);font-weight:300;font-size:30px}
+.main .head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;gap:16px}
+.main .head p{color:var(--steel);font-size:13px;margin-top:4px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.tile{border:1px solid var(--silver);border-radius:16px;padding:14px 16px}
+.tile small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--steel);font-weight:700}
+.tile strong{display:block;font-size:26px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1.25fr;gap:16px;align-items:start}
+.panelbox{border:1px solid var(--silver);border-radius:18px;padding:16px 18px}
+.panelbox h3{font-size:14px;font-weight:700;margin-bottom:10px}
+.item{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item .time-col{width:64px;flex:none;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.item .who{flex:1;min-width:0}
+.item .who b{display:block;font-size:13.5px}
+.item .who span{font-size:12px;color:var(--steel)}
+.tag{font-size:11px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.tag.Confirmed{background:#e6f2ec;color:var(--ok)}
+.tag.Pending{background:#f7eddc;color:var(--warn)}
+.tag.Cancelled{background:#f3e3e3;color:var(--bad)}
+.mini{font-size:11.5px;font-weight:600;border:1px solid var(--silver);border-radius:999px;padding:5px 11px}
+.mini:hover{border-color:var(--graphite)}
+.actions{display:flex;gap:6px}
+.empty{font-size:13px;color:var(--steel);padding:12px 0}
+
+.cal{border:1px solid var(--silver);border-radius:16px;overflow:hidden}
+.calhead{display:grid;grid-template-columns:56px repeat(7,1fr);background:var(--mist);border-bottom:1px solid var(--line)}
+.calhead div{padding:10px 8px;font-size:12px;font-weight:700;text-align:center}
+.calhead div small{display:block;font-weight:500;color:var(--steel)}
+.calhead .today{color:var(--graphite)}.calhead .today small{color:var(--graphite)}
+.calbody{display:grid;grid-template-columns:56px repeat(7,1fr);position:relative}
+.hours div{height:48px;font-size:10.5px;color:var(--steel);padding:4px 8px;border-top:1px solid var(--line)}
+.col{position:relative;border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 47px,var(--line) 47px,var(--line) 48px)}
+.col.closed{background-color:var(--mist)}
+.blk{position:absolute;border-radius:8px;padding:4px 6px;font-size:11px;line-height:1.25;overflow:hidden;border:1px solid var(--graphite);background:#eceef1;cursor:default}
+.blk.Pending{background:#fff;border-style:dashed}
+.blk.Cancelled{display:none}
+.blk b{display:block;font-size:11.5px}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--steel);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tgl{width:38px;height:22px;border-radius:999px;background:var(--silver);position:relative;display:inline-block}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.tgl.on{background:var(--graphite)}.tgl.on::after{left:19px}
+.adm{display:none}.adm.on{display:block}
+@media (max-width:1000px){.hero{grid-template-columns:1fr}.hero .panel{justify-self:start}.grid{grid-template-columns:repeat(2,1fr)}.bookwrap,.two{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.admin{grid-template-columns:70px 1fr}.side button span.l{display:none}.side .logo,.side .me{display:none}.nav nav a{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="switch" role="tablist">
+  <button class="on" data-screen="site">Client website</button>
+  <button data-screen="admin">Owner back end</button>
+</div>
+<div class="stage">
+
+<!-- ============ WEBSITE ============ -->
+<div class="screen on" id="scr-site">
+  <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url">yourdomain.com</div><div style="width:45px"></div></div>
+  <div class="site noscroll" id="siteScroll">
+    <div class="nav">
+      <div class="logo">Elite Nail Spa<small>Annapolis</small></div>
+      <nav><a data-jump="services">Services</a><a data-jump="visit">Visit</a><a data-jump="book" class="btn" style="color:#fff">Book Now</a></nav>
+    </div>
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Nail spa · Annapolis, MD</div>
+        <h1>Clean, quiet, beautifully finished.</h1>
+        <p>Manicures, pedicures and gel work. Pick your services, choose a time, and you are booked in under a minute.</p>
+        <button class="btn" data-jump="book">Book an appointment</button>
+      </div>
+      <div class="panel"><b>Hours</b>Tuesday to Saturday<br>10:00 AM to 6:00 PM<br><b style="margin-top:12px">Location</b>Annapolis, MD</div>
+    </div>
+
+    <div class="sec" id="services">
+      <h2>Services</h2><p class="sub">Select one or more, then book below.</p>
+      <div class="cats" id="wcats"></div>
+      <div class="grid" id="wgrid"></div>
+    </div>
+
+    <div class="sec" id="book">
+      <h2>Book your visit</h2><p class="sub">Choose a date and time. Closed Sunday and Monday.</p>
+      <div class="bookwrap">
+        <div class="card">
+          <h3>Date and time</h3>
+          <div class="dates noscroll" id="wdates"></div>
+          <div class="times" id="wtimes"></div>
+        </div>
+        <div class="card">
+          <h3>Your booking</h3>
+          <div class="sum" id="wsum"></div>
+          <div class="field"><label for="wnm">Full name</label><input id="wnm" autocomplete="name"></div>
+          <div class="field"><label for="wph">Phone</label><input id="wph" inputmode="tel" autocomplete="tel"></div>
+          <div class="field"><label for="wpro">Professional</label><select id="wpro"><option>Any professional</option><option>Professional A</option><option>Professional B</option></select></div>
+          <div style="margin-top:16px"><button class="btn" id="wconfirm" style="width:100%">Request booking</button></div>
+          <div class="note">Preview only. Nothing is charged. Requests appear in the Owner back end tab.</div>
+          <div class="ok" id="wok" hidden></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec" id="visit">
+      <h2>Visit</h2><p class="sub">Elite Nail Spa Annapolis, Annapolis, MD. Tuesday to Saturday, 10:00 AM to 6:00 PM.</p>
+    </div>
+    <div class="sfoot"><span>© Elite Nail Spa Annapolis</span><span>Terms · Privacy Policy</span></div>
+  </div>
+</div>
+
+<!-- ============ ADMIN ============ -->
+<div class="screen" id="scr-admin">
+  <div class="admin">
+    <aside class="side">
+      <div class="logo">Elite Nail Spa<small>Owner</small></div>
+      <button class="on" data-adm="overview"><span class="l">Overview</span></button>
+      <button data-adm="calendar"><span class="l">Calendar</span></button>
+      <button data-adm="bookings"><span class="l">Bookings</span><span class="badge" id="pendBadge">0</span></button>
+      <button data-adm="services"><span class="l">Services</span></button>
+      <div class="me">Sample data for preview</div>
+    </aside>
+    <div class="main noscroll" id="adminScroll">
+
+      <section class="adm on" id="a-overview">
+        <div class="head"><div><h2>Today</h2><p id="todayLabel"></p></div></div>
+        <div class="tiles" id="tiles"></div>
+        <div class="two">
+          <div class="panelbox"><h3>Today's schedule</h3><div id="todayList"></div></div>
+          <div class="panelbox"><h3>Needs your answer</h3><div id="pendList"></div></div>
+        </div>
+      </section>
+
+      <section class="adm" id="a-calendar">
+        <div class="head"><div><h2>Week calendar</h2><p id="weekLabel"></p></div><div class="actions"><button class="mini" id="prevW">Previous</button><button class="mini" id="nextW">Next</button></div></div>
+        <div class="cal"><div class="calhead" id="calhead"></div><div class="calbody" id="calbody"></div></div>
+        <p class="note">Solid blocks are confirmed. Dashed blocks are waiting for your answer.</p>
+      </section>
+
+      <section class="adm" id="a-bookings">
+        <div class="head"><div><h2>All bookings</h2><p>Newest requests first.</p></div></div>
+        <div class="panelbox"><table><thead><tr><th>Client</th><th>Services</th><th>When</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="btable"></tbody></table></div>
+      </section>
+
+      <section class="adm" id="a-services">
+        <div class="head"><div><h2>Services</h2><p>Turn a service off to hide it from the website.</p></div></div>
+        <div class="panelbox"><table><thead><tr><th>Service</th><th>Category</th><th>From</th><th>Time</th><th>Shown</th></tr></thead><tbody id="stable"></tbody></table></div>
+      </section>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const SERVICES=[
+ {id:1,n:"Gel X",c:"Enhancements",p:70,d:60,t:"Soft gel tips in almond, round, stiletto, square or coffin."},
+ {id:2,n:"Structured Gel Manicure",c:"Enhancements",p:55,d:60,t:"Gel overlay built for strength and a smooth surface."},
+ {id:3,n:"Dip",c:"Enhancements",p:15,d:10,t:"Pigmented powders for a durable finish."},
+ {id:4,n:"Gel Manicure",c:"Enhancements",p:40,d:35,t:"Trimming, shaping and buffing, finished in gel."},
+ {id:5,n:"Russian Manicure",c:"Enhancements",p:65,d:60,t:"Detailed cuticle work with a precise finish."},
+ {id:6,n:"Nail Art",c:"Enhancements",p:15,d:10,t:"Hand-done designs, priced by detail."},
+ {id:7,n:"Spa Manicure",c:"Manicures",p:25,d:30,t:"A simple, relaxing manicure."},
+ {id:8,n:"Signature Manicure",c:"Manicures",p:32,d:35,t:"Shaping, cuticle care, scrub and polish."},
+ {id:9,n:"Deluxe Manicure",c:"Manicures",p:40,d:40,t:"Signature manicure with an extended massage."},
+ {id:10,n:"Spa Pedicure",c:"Pedicures",p:40,d:35,t:"Soak, shape and polish."},
+ {id:11,n:"Signature Pedicure",c:"Pedicures",p:52,d:45,t:"Spa pedicure with scrub and massage."},
+ {id:12,n:"Deluxe Pedicure",c:"Pedicures",p:65,d:60,t:"Our longest pedicure, with mask and hot towels."},
+ {id:14,n:"Nail Repair",c:"Extras",p:5,d:15,t:"Fix a single broken or lifted nail."},
+ {id:15,n:"Removal",c:"Extras",p:10,d:20,t:"Gentle removal of gel, dip or extensions."},
+ {id:16,n:"Paraffin Treatment",c:"Extras",p:15,d:15,t:"Warm wax for soft, smooth skin."},
+ {id:17,n:"Gel Polish Change",c:"Extras",p:32,d:30,t:"Polish change only, not a full manicure."}
+];
+SERVICES.forEach(s=>s.on=true);
+const CATS=["All","Enhancements","Manicures","Pedicures","Extras"];
+const $=s=>document.querySelector(s);
+const svc=id=>SERVICES.find(s=>s.id===id);
+const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const day0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
+const TODAY=day0(new Date());
+const addDays=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return day0(d)};
+const closed=t=>[0,1].includes(new Date(t).getDay());
+const fmtT=m=>{const h=Math.floor(m/60),mm=m%60;return (h>12?h-12:h)+":"+String(mm).padStart(2,"0")+(h>=12?" PM":" AM")};
+const fmtD=t=>{const d=new Date(t);return DAYS[d.getDay()]+", "+MONTHS[d.getMonth()]+" "+d.getDate()};
+const money=n=>"$"+n;
+
+/* ---- sample bookings (relative to today) ---- */
+let nextId=100;
+const people=["Maya R.","Jordan T.","Priya S.","Dana K.","Chris L.","Alex M.","Sam P.","Nora B.","Lee W.","Tia G."];
+const bookings=[];
+(function seed(){
+  let open=[];for(let i=0;i<7;i++){const t=addDays(TODAY,i);if(!closed(t))open.push(t)}
+  const plan=[[0,600,[2]],[0,660,[10]],[0,780,[1,15]],[0,900,[4]],[1,630,[8,17]],[1,720,[12]],[1,840,[5,3]],[2,600,[11]],[2,690,[2]],[3,660,[9]],[3,780,[1]],[4,720,[10,14]]];
+  plan.forEach(([di,start,ids],k)=>{
+    if(!open[di])return;
+    const dur=ids.reduce((a,i)=>a+svc(i).d,0);
+    bookings.push({id:nextId++,name:people[k%people.length],ids,date:open[di],start,dur,pro:k%2?"Professional B":"Professional A",status:k%5===3?"Pending":"Confirmed",phone:""});
+  });
+})();
+const bSvc=b=>b.ids.map(i=>svc(i).n).join(", ");
+const bTot=b=>b.ids.reduce((a,i)=>a+svc(i).p,0);
+
+/* ---- screen switch ---- */
+document.querySelectorAll(".switch button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".switch button").forEach(x=>x.classList.toggle("on",x===b));
+  $("#scr-site").classList.toggle("on",b.dataset.screen==="site");
+  $("#scr-admin").classList.toggle("on",b.dataset.screen==="admin");
+  if(b.dataset.screen==="admin")renderAdmin();
+});
+
+/* ---- website ---- */
+const w={cat:"All",cart:new Set(),date:null,time:null};
+function wCats(){$("#wcats").innerHTML=CATS.map(c=>`<button class="chip ${c===w.cat?"on":""}" data-wc="${c}">${c}</button>`).join("")}
+function wGrid(){
+  $("#wgrid").innerHTML=SERVICES.filter(s=>s.on&&(w.cat==="All"||s.c===w.cat)).map(s=>{const sel=w.cart.has(s.id);
+   return `<div class="svc"><h3>${s.n}</h3><p>${s.t}</p><div class="meta">from ${s.d} min</div><div class="foot"><span>from ${money(s.p)}</span><button class="pill ${sel?"sel":""}" data-ws="${s.id}" aria-pressed="${sel}">${sel?"Selected":"Select"}</button></div></div>`}).join("");
+}
+const wMins=()=>[...w.cart].reduce((a,i)=>a+svc(i).d,0),wTot=()=>[...w.cart].reduce((a,i)=>a+svc(i).p,0);
+function wSum(){
+  const ids=[...w.cart];
+  $("#wsum").innerHTML=ids.length?ids.map(i=>`<div><span>${svc(i).n}</span><span>${money(svc(i).p)}</span></div>`).join("")
+   +`<div><span>${w.date?fmtD(w.date):"Pick a date"}</span><span>${w.time!=null?fmtT(w.time):"Pick a time"}</span></div><div class="tot"><span>Total, ${wMins()} min</span><span>${money(wTot())}</span></div>`
+   :`<div class="empty" style="color:var(--steel)">Select at least one service above.</div>`;
+  $("#wconfirm").disabled=!(ids.length&&w.time!=null);
+}
+function wDates(){
+  const a=[];for(let i=0;i<21;i++)a.push(addDays(TODAY,i));
+  if(!w.date)w.date=a.find(t=>!closed(t));
+  $("#wdates").innerHTML=a.map(t=>{const d=new Date(t);return `<button class="date ${t===w.date?"on":""}" data-wd="${t}" ${closed(t)?"disabled":""}><small>${DAYS[d.getDay()]}</small><strong>${d.getDate()}</strong><small>${MONTHS[d.getMonth()]}</small></button>`}).join("");
+  wTimes();
+}
+function wTimes(){
+  const d=new Date(w.date),seed=d.getDate()*7+d.getMonth();
+  const busy=bookings.filter(b=>b.date===w.date&&b.status!=="Cancelled").map(b=>b.start);
+  const out=[];for(let m=600;m<1080;m+=30)out.push(m);
+  $("#wtimes").innerHTML=out.map((m,i)=>{const taken=busy.includes(m)||((i*5+seed)%4===0);
+    return `<button class="time ${w.time===m?"on":""}" data-wt="${m}" ${taken?"disabled":""}>${fmtT(m)}</button>`}).join("");
+}
+document.addEventListener("click",e=>{
+  let t;
+  if(t=e.target.closest("[data-wc]")){w.cat=t.dataset.wc;wCats();wGrid();return}
+  if(t=e.target.closest("[data-ws]")){const id=+t.dataset.ws;w.cart.has(id)?w.cart.delete(id):w.cart.add(id);wGrid();wSum();return}
+  if(t=e.target.closest("[data-wd]")){w.date=+t.dataset.wd;w.time=null;wDates();wSum();return}
+  if(t=e.target.closest("[data-wt]")){w.time=+t.dataset.wt;wTimes();wSum();return}
+  if(t=e.target.closest("[data-jump]")){const el=document.getElementById(t.dataset.jump);if(el)$("#siteScroll").scrollTo({top:el.offsetTop-70,behavior:"smooth"});return}
+});
+$("#wconfirm").onclick=()=>{
+  if(!w.cart.size||w.time==null)return;
+  const name=$("#wnm").value.trim()||"New client";
+  bookings.push({id:nextId++,name,ids:[...w.cart],date:w.date,start:w.time,dur:wMins(),pro:$("#wpro").value==="Any professional"?"Professional A":$("#wpro").value,status:"Pending",phone:$("#wph").value.trim()});
+  const ok=$("#wok");ok.hidden=false;
+  ok.textContent="Thanks, "+name+". We received your request for "+fmtD(w.date)+" at "+fmtT(w.time)+". Open the Owner back end tab to see it arrive as a pending booking.";
+  w.cart.clear();w.time=null;wGrid();wSum();wTimes();
+};
+
+/* ---- admin ---- */
+let weekStart=(()=>{const d=new Date(TODAY);const off=(d.getDay()+6)%7;return addDays(TODAY,-off)})();
+document.querySelectorAll("[data-adm]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("[data-adm]").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".adm").forEach(s=>s.classList.toggle("on",s.id==="a-"+b.dataset.adm));
+  renderAdmin();$("#adminScroll").scrollTop=0;
+});
+function setStatus(id,st){bookings.find(b=>b.id===id).status=st;renderAdmin();wTimes()}
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-st]");if(c)setStatus(+c.dataset.id,c.dataset.st);
+  const g=e.target.closest("[data-tg]");if(g){const s=svc(+g.dataset.tg);s.on=!s.on;renderAdmin();wGrid()}
+});
+$("#prevW").onclick=()=>{weekStart=addDays(weekStart,-7);renderAdmin()};
+$("#nextW").onclick=()=>{weekStart=addDays(weekStart,7);renderAdmin()};
+
+function bookingRow(b,showDate){
+  const acts=b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`
+    :b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:"";
+  return `<div class="item"><div class="time-col">${showDate?fmtD(b.date).replace(/^\w+, /,""):fmtT(b.start)}</div><div class="who"><b>${b.name}</b><span>${bSvc(b)}${showDate?" · "+fmtT(b.start):""}</span></div><span class="tag ${b.status}">${b.status}</span><div class="actions">${acts}</div></div>`;
+}
+function renderAdmin(){
+  const live=bookings.filter(b=>b.status!=="Cancelled");
+  const today=live.filter(b=>b.date===TODAY).sort((a,b)=>a.start-b.start);
+  const pend=bookings.filter(b=>b.status==="Pending").sort((a,b)=>a.date-b.date||a.start-b.start);
+  $("#pendBadge").textContent=pend.length;$("#pendBadge").style.display=pend.length?"":"none";
+  $("#todayLabel").textContent=new Date(TODAY).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+  const wkEnd=addDays(TODAY,7);
+  const rev=live.filter(b=>b.date>=TODAY&&b.date<wkEnd).reduce((a,b)=>a+bTot(b),0);
+  $("#tiles").innerHTML=[["Today",today.length+" bookings"],["Next 7 days",money(rev)],["Awaiting answer",pend.length],["Booked hours today",(today.reduce((a,b)=>a+b.dur,0)/60).toFixed(1)]]
+    .map(([k,v])=>`<div class="tile"><small>${k}</small><strong>${v}</strong></div>`).join("");
+  $("#todayList").innerHTML=today.length?today.map(b=>bookingRow(b)).join(""):`<div class="empty">Nothing booked today.</div>`;
+  $("#pendList").innerHTML=pend.length?pend.map(b=>bookingRow(b,true)).join(""):`<div class="empty">All caught up.</div>`;
+  renderCal();
+  $("#btable").innerHTML=[...bookings].reverse().map(b=>`<tr><td><b>${b.name}</b></td><td>${bSvc(b)}</td><td>${fmtD(b.date)}, ${fmtT(b.start)}</td><td>${money(bTot(b))}</td><td><span class="tag ${b.status}">${b.status}</span></td><td><div class="actions">${b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`:b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:""}</div></td></tr>`).join("");
+  $("#stable").innerHTML=SERVICES.map(s=>`<tr><td><b>${s.n}</b></td><td>${s.c}</td><td>${money(s.p)}</td><td>${s.d} min</td><td><button class="tgl ${s.on?"on":""}" data-tg="${s.id}" role="switch" aria-checked="${s.on}" aria-label="Show ${s.n}"></button></td></tr>`).join("");
+}
+function renderCal(){
+  const days=[...Array(7)].map((_,i)=>addDays(weekStart,i));
+  $("#weekLabel").textContent=fmtD(days[0])+" to "+fmtD(days[6]);
+  $("#calhead").innerHTML="<div></div>"+days.map(t=>`<div class="${t===TODAY?"today":""}">${DAYS[new Date(t).getDay()]}<small>${new Date(t).getDate()}${t===TODAY?" · today":""}</small></div>`).join("");
+  let hours='<div class="hours">';for(let h=10;h<18;h++){hours+=`<div>${h>12?h-12:h} ${h>=12?"PM":"AM"}</div><div></div>`}hours+="</div>";
+  const PX=48/60; // 48px per hour row pair? each hour = 96px (two 48px rows)
+  let html=hours;
+  days.forEach(t=>{
+    const bs=bookings.filter(b=>b.date===t&&b.status!=="Cancelled").sort((a,b)=>a.start-b.start);
+    const lanes=[];bs.forEach(b=>{let l=lanes.findIndex(e=>e<=b.start);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=b.start+b.dur;b._l=l});
+    const n=Math.max(1,lanes.length);
+    html+=`<div class="col ${closed(t)?"closed":""}" style="height:${16*48}px">`+bs.map(b=>`<div class="blk ${b.status}" style="top:${(b.start-600)*1.6}px;height:${Math.max(b.dur*1.6-2,22)}px;left:calc(${b._l*100/n}% + 2px);width:calc(${100/n}% - 4px)" title="${b.name}: ${bSvc(b)}"><b>${b.name}</b>${fmtT(b.start)}</div>`).join("")+`</div>`;
+  });
+  $("#calbody").innerHTML=html;
+}
+
+wCats();wGrid();wDates();wSum();renderAdmin();
+</script>
+</body>
+</html>
