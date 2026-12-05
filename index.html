@@ -582,7 +582,7 @@ function renderCal(){
   }
   function go(i){i=Math.max(0,Math.min(items.length-1,i));const f=items[i];track.scrollTo({left:f.offsetLeft+f.offsetWidth/2-track.clientWidth/2,behavior:"smooth"})}
   function current(){return [...dots.children].findIndex(b=>b.classList.contains("on"))}
-  const srcs=[];for(let i=1;i<=13;i++)srcs.push("photos/instagram/ig-"+String(i).padStart(2,"0")+".jpg");for(let i=1;i<=4;i++)srcs.push("photos/gallery-"+i+".jpg");
+  const srcs=[];for(let i=1;i<=13;i++)srcs.push("photos/instagram/ig-"+String(i).padStart(2,"0")+".jpg");
   srcs.forEach((src,k)=>{
     const f=document.createElement("figure");f.className="shot";
     const im=new Image();im.alt="Elite Nail & Spa photo "+(k+1);im.draggable=false;
