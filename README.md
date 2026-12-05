@@ -1,3 +1,23 @@
-# Elite Nail Spa Annapolis
+# Elite Nail & Spa, Annapolis: website preview
 
-Preview of the client booking website and owner view. Sample data only.
+A single-page preview of the client website, with an owner view tab, a booking preview and a Careers screen. Everything is sample data and nothing is sent or saved anywhere.
+
+Live preview: https://avdyle.github.io/elite-nail-spa-site/
+
+## Files
+- `index.html` is the whole site: styles, markup and scripts in one file.
+- `photos/hero.jpg` is the photo behind the headline.
+- `photos/instagram/ig-01.jpg` to `ig-12.jpg` are the gallery photos, in slide order. To add or remove one, change the number in the loop that builds `srcs` in the gallery script (search `photos/instagram/ig-`).
+
+## Work on it later
+1. `git clone https://github.com/avdyle/elite-nail-spa-site`
+2. Open `index.html` in a browser to see changes.
+3. Commit and push to `main`. GitHub Pages republishes in a minute or two. Add `?v=2` (change the number) to the address to skip a cached copy.
+
+## Still placeholder or not real
+- Services and prices are placeholders, not the real menu.
+- Sample bookings in the owner view are made up.
+- The booking and job application forms only show a preview message. Connecting them to a real service is still to do.
+- The booking month list is fixed to 2027 (search `new Date(2027`).
+- Overview, FAQs and review excerpts came from a Nearie listing. Confirm them with the owner before launch.
+- The address in the browser bar shows `yourdomain.com` as a placeholder.
