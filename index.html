@@ -10,7 +10,7 @@
 <style>
 /* Layout idea: a switcher on top flips between a desktop browser frame (client website) and an owner admin app (overview, week calendar, services). White and silver with a graphite accent. */
 :root{
-  --paper:#ffffff;--mist:#f4f5f7;--silver:#c9cdd3;--steel:#7d848e;--graphite:#23262b;
+  --paper:#ffffff;--mist:#f4f5f7;--silver:#c9cdd3;--steel:#7d848e;--graphite:#23262b;--sage:#9bb3a2;--sage-deep:#587566;
   --line:#e3e5e9;--ok:#2f7d55;--warn:#a2691a;--bad:#a43c3c;
   --display:"Fraunces","Times New Roman",serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:light;
@@ -52,7 +52,7 @@ button{cursor:pointer;background:none;border:0}
 .hero h1{font-family:var(--display);font-weight:300;font-size:56px;line-height:1.04;text-wrap:balance;margin:12px 0 16px}
 .hero p{font-size:16px;line-height:1.55;color:#4a4f57;max-width:44ch;margin-bottom:26px}
 .eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--steel);font-weight:700}
-.hero .panel{justify-self:end;width:300px;background:rgba(255,255,255,.75);border:1px solid var(--silver);border-radius:22px;padding:20px;font-size:13.5px;line-height:1.7}
+.hero .panel{justify-self:end;width:300px;margin-top:70px;background:rgba(255,255,255,.92);border:1px solid var(--silver);border-radius:22px;padding:20px;font-size:13.5px;line-height:1.7}
 .hero .panel b{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--steel);margin-bottom:6px}
 .sec{padding:64px 48px 0}
 .sec h2{font-family:var(--display);font-weight:300;font-size:36px;margin-bottom:6px}
@@ -191,6 +191,16 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 .field textarea{border:1px solid var(--silver);border-radius:12px;padding:12px 14px;font:inherit;font-size:14px;width:100%;resize:vertical}
 .field input[type=file]{height:auto;padding:10px 14px}
 @media (max-width:1000px){.two-col{grid-template-columns:1fr}.revs{grid-template-columns:1fr}}
+
+.hero .leaf{position:absolute;right:-4px;top:-4px;width:170px;height:170px;pointer-events:none;z-index:0}
+.hero>*:not(.leaf){position:relative;z-index:1}
+.eyebrow{color:var(--sage-deep)}
+.sec h2::after{content:"";display:inline-block;width:22px;height:22px;margin-left:12px;vertical-align:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 21C3 11 9 4 21 3 20 15 14 21 3 21Z' fill='%239bb3a2'/%3E%3Cpath d='M4 20C9 14 13 10 17 7' stroke='%23587566' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.rate .big{color:var(--sage-deep)}
+.cats5 span{border-color:var(--sage)}
+.sfoot{border-top:2px solid var(--sage)}
+.dots button.on{background:var(--sage-deep)}
+@media (max-width:700px){.hero .leaf{width:150px;height:150px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -210,6 +220,18 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
       <nav><a data-jump="services">Services</a><a data-jump="gallery">Gallery</a><a data-jump="about">About</a><a data-jump="visit">Visit</a><a data-jump="book" class="btn" style="color:#fff">Book Now</a></nav>
     </div>
     <div class="hero" data-home>
+      <svg class="leaf" viewBox="0 0 230 230" aria-hidden="true">
+        <path d="M222 6 C160 52 96 112 24 214" fill="none" stroke="#587566" stroke-width="2.2" stroke-linecap="round"/>
+        <g fill="#9bb3a2"><g transform="translate(190,26) rotate(8)"><path d="M0 0 C14 -22 40 -22 56 0 C40 22 14 22 0 0Z"/></g>
+        <g transform="translate(190,26) rotate(100)" opacity=".85"><path d="M0 0 C12 -18 34 -18 46 0 C34 18 12 18 0 0Z"/></g>
+        <g transform="translate(150,58) rotate(20)" opacity=".9"><path d="M0 0 C14 -22 42 -22 58 0 C42 22 14 22 0 0Z"/></g>
+        <g transform="translate(150,58) rotate(112)"><path d="M0 0 C12 -18 36 -18 48 0 C36 18 12 18 0 0Z"/></g>
+        <g transform="translate(112,96) rotate(28)" opacity=".85"><path d="M0 0 C14 -22 42 -22 58 0 C42 22 14 22 0 0Z"/></g>
+        <g transform="translate(112,96) rotate(120)" opacity=".9"><path d="M0 0 C12 -18 34 -18 46 0 C34 18 12 18 0 0Z"/></g>
+        <g transform="translate(76,136) rotate(38)"><path d="M0 0 C12 -18 36 -18 48 0 C36 18 12 18 0 0Z"/></g>
+        <g transform="translate(76,136) rotate(128)" opacity=".8"><path d="M0 0 C10 -15 30 -15 40 0 C30 15 10 15 0 0Z"/></g>
+        <g transform="translate(46,176) rotate(46)" opacity=".85"><path d="M0 0 C10 -15 30 -15 40 0 C30 15 10 15 0 0Z"/></g></g>
+      </svg>
       <div>
         <div class="eyebrow">Nail spa · 167 Jennifer Rd, Annapolis</div>
         <h1>Clean, quiet, beautifully finished.</h1>
