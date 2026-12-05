@@ -560,12 +560,13 @@ function renderCal(){
     dots.innerHTML="";items.forEach((_,i)=>{const b=document.createElement("button");b.setAttribute("aria-label","Go to photo "+(i+1));b.onclick=()=>go(i);dots.appendChild(b)});
     update();
   }
-  for(let i=1;i<=N;i++){
+  const srcs=[];for(let i=1;i<=21;i++)srcs.push("photos/instagram/ig-"+String(i).padStart(2,"0")+".jpg");for(let i=1;i<=N;i++)srcs.push("photos/gallery-"+i+".jpg");
+  srcs.forEach((src,k)=>{const i=k+1;
     const f=document.createElement("figure");f.className="shot";f.textContent="Photo "+i;
     const im=new Image();im.alt="Elite Nail & Spa photo "+i;im.draggable=false;
-    im.onload=()=>{f.textContent="";f.appendChild(im);build()};im.onerror=()=>{f.remove();build()};im.src="photos/gallery-"+i+".jpg";
+    im.onload=()=>{f.textContent="";f.appendChild(im);build()};im.onerror=()=>{f.remove();build()};im.loading="lazy";im.src=src;
     track.appendChild(f);
-  }
+  });
   build();
   prev.onclick=()=>go(current()-1);next.onclick=()=>go(current()+1);
   track.addEventListener("scroll",()=>requestAnimationFrame(update),{passive:true});
