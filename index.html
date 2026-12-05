@@ -44,6 +44,7 @@ button{cursor:pointer;background:none;border:0}
 .nav nav{display:flex;gap:30px;align-items:center;font-size:13px;font-weight:600}
 .nav nav a{color:var(--graphite);text-decoration:none;cursor:pointer;border-bottom:1px solid transparent;padding-bottom:2px}
 .nav nav a:hover{border-color:var(--silver)}
+.nav nav a.btn{padding:12px 24px;border-bottom:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--graphite);color:#fff;border-radius:999px;padding:12px 24px;font-weight:600;font-size:13.5px}
 .btn.ghost{background:transparent;color:var(--graphite);border:1px solid var(--graphite)}
 .btn[disabled]{opacity:.4;cursor:not-allowed}
@@ -67,8 +68,8 @@ button{cursor:pointer;background:none;border:0}
 .svc .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:600;font-size:14px}
 .pill{font-size:12px;font-weight:600;border:1px solid var(--graphite);border-radius:999px;padding:7px 14px;white-space:nowrap}
 .pill.sel{background:var(--graphite);color:#fff}
-.bookwrap{display:grid;grid-template-columns:1.4fr 1fr;gap:26px;align-items:start}
-.card{border:1px solid var(--silver);border-radius:20px;padding:22px}
+.bookwrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:start}
+.card{min-width:0;border:1px solid var(--silver);border-radius:20px;padding:22px}
 .card h3{font-family:var(--display);font-weight:300;font-size:22px;margin-bottom:12px}
 .dates{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 .date{flex:none;width:58px;padding:10px 0;border:1px solid var(--silver);border-radius:14px;text-align:center}
@@ -461,6 +462,8 @@ function renderCal(){
   track.addEventListener("scroll",()=>requestAnimationFrame(update),{passive:true});
   window.addEventListener("resize",update);
   track.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();go(current()+1)}if(e.key==="ArrowLeft"){e.preventDefault();go(current()-1)}});
+  /* hero photo */
+  const hi=new Image();hi.onload=()=>{const el=document.querySelector(".hero");el.classList.add("hasimg");el.style.backgroundImage="linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,.68)),url(photos/hero.jpg)"};hi.src="photos/hero.jpg";
   /* mouse drag; touch uses native swipe */
   let down=false,sx=0,sl=0,moved=false;
   track.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")return;down=true;moved=false;sx=e.clientX;sl=track.scrollLeft;track.classList.add("drag")});
