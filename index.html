@@ -214,6 +214,14 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 .chip.on,.pill.sel{box-shadow:inset 0 0 0 1px var(--gold)}
 .svc .foot span{color:var(--gold-deep)}
 .field label{letter-spacing:.14em}
+
+.cal2{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.cal2 .dow{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);text-align:center;padding:4px 0;font-weight:700}
+.cal2 .day{height:42px;border:1px solid var(--line);border-radius:12px;font-size:13.5px;font-weight:600;display:grid;place-items:center;font-variant-numeric:tabular-nums;background:var(--paper)}
+.cal2 .day:hover:not([disabled]){border-color:var(--graphite)}
+.cal2 .day.today{box-shadow:inset 0 0 0 1px var(--gold)}
+.cal2 .day.on{background:var(--graphite);color:#fff;border-color:var(--graphite)}
+.cal2 .day[disabled]{opacity:.3;cursor:not-allowed;border-color:transparent}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -265,7 +273,8 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
       <div class="bookwrap">
         <div class="card">
           <h3>Date and time</h3>
-          <div class="dates noscroll" id="wdates"></div>
+          <div class="field" style="margin-top:0"><label for="wmonth">Month</label><select id="wmonth"></select></div>
+          <div class="cal2" id="wcal" role="grid" aria-label="Choose a day"></div>
           <div class="times" id="wtimes"></div>
         </div>
         <div class="card">
@@ -443,6 +452,7 @@ SERVICES.forEach(s=>s.on=true);
 const CATS=["All","Enhancements","Manicures","Pedicures","Extras"];
 const $=s=>document.querySelector(s);
 const svc=id=>SERVICES.find(s=>s.id===id);
+const MONTHS_LONG=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const day0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
 const TODAY=day0(new Date());
@@ -493,16 +503,36 @@ function wSum(){
   $("#wconfirm").disabled=!(ids.length&&w.time!=null);
 }
 function wDates(){
-  const a=[];for(let i=0;i<21;i++)a.push(addDays(TODAY,i));
-  if(!w.date)w.date=a.find(t=>!closed(t));
-  $("#wdates").innerHTML=a.map(t=>{const d=new Date(t);return `<button class="date ${t===w.date?"on":""}" data-wd="${t}" ${closed(t)?"disabled":""}><small>${DAYS[d.getDay()]}</small><strong>${d.getDate()}</strong><small>${MONTHS[d.getMonth()]}</small></button>`}).join("");
+  const sel=document.getElementById("wmonth");
+  if(!w.date)w.date=TODAY;
+  if(!w.month){const d=new Date(w.date);w.month=new Date(d.getFullYear(),d.getMonth(),1).getTime()}
+  if(!sel.options.length){
+    const t=new Date(TODAY);
+    for(let i=0;i<24;i++){const m=new Date(t.getFullYear(),t.getMonth()+i,1);
+      const o=document.createElement("option");o.value=m.getTime();o.textContent=MONTHS_LONG[m.getMonth()]+" "+m.getFullYear();sel.appendChild(o)}
+  }
+  sel.value=String(w.month);
+  const first=new Date(w.month),dim=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+  let h=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="dow">${d}</div>`).join("");
+  for(let i=0;i<first.getDay();i++)h+='<div></div>';
+  for(let d=1;d<=dim;d++){
+    const t=new Date(first.getFullYear(),first.getMonth(),d).getTime();
+    h+=`<button class="day ${t===w.date?"on":""} ${t===TODAY?"today":""}" data-wd="${t}" ${t<TODAY?"disabled":""} aria-label="${fmtD(t)}">${d}</button>`;
+  }
+  document.getElementById("wcal").innerHTML=h;
   wTimes();
 }
+document.getElementById("wmonth").addEventListener("change",e=>{
+  w.month=+e.target.value;
+  const first=new Date(w.month);
+  w.date=Math.max(TODAY,new Date(first.getFullYear(),first.getMonth(),1).getTime());
+  w.time=null;wDates();wSum();
+});
 function wTimes(){
   const d=new Date(w.date),seed=d.getDate()*7+d.getMonth();
   const busy=bookings.filter(b=>b.date===w.date&&b.status!=="Cancelled").map(b=>b.start);
   const out=[];const [h0,h1]=hrs(w.date);for(let m=h0;m<h1;m+=30)out.push(m);
-  $("#wtimes").innerHTML=out.map((m,i)=>{const taken=busy.includes(m)||((i*5+seed)%4===0);
+  $("#wtimes").innerHTML=out.map((m,i)=>{const nowMin=new Date().getHours()*60+new Date().getMinutes();const taken=busy.includes(m)||((i*5+seed)%4===0)||(w.date===TODAY&&m<=nowMin);
     return `<button class="time ${w.time===m?"on":""}" data-wt="${m}" ${taken?"disabled":""}>${fmtT(m)}</button>`}).join("");
 }
 document.addEventListener("click",e=>{
