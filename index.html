@@ -163,6 +163,34 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 .count{text-align:center;font-size:12px;color:var(--steel);margin-top:10px}
 .hero.hasimg{background-size:cover;background-position:center}
 @media (max-width:700px){.shot{height:340px;min-width:200px}.arrow{display:none}}
+
+[hidden]{display:none!important}
+.body{font-size:14.5px;line-height:1.65;color:#4a4f57;margin:12px 0;max-width:62ch}
+.two-col{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.rate{border:1px solid var(--silver);border-radius:22px;padding:26px;text-align:center;background:linear-gradient(160deg,#fff,#eceef1)}
+.rate .big{font-family:var(--display);font-weight:300;font-size:64px;line-height:1}
+.stars{letter-spacing:.18em;color:var(--graphite);font-size:15px}
+.cats5{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px}
+.cats5 span{font-size:11.5px;font-weight:600;border:1px solid var(--silver);border-radius:999px;padding:5px 11px;background:#fff}
+.revs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rev{border:1px solid var(--silver);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.rev blockquote{font-family:var(--display);font-weight:300;font-size:19px;line-height:1.35;flex:1}
+.rev figcaption{font-size:12px;color:var(--steel)}
+.faq{display:grid;gap:10px;max-width:820px}
+.faq details{border:1px solid var(--silver);border-radius:16px;padding:0 18px}
+.faq summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:600;font-size:14.5px;display:flex;justify-content:space-between;gap:14px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:20px;line-height:1;color:var(--steel)}
+.faq details[open] summary::after{content:"\2212"}
+.faq details p{font-size:14px;line-height:1.6;color:#4a4f57;padding:0 0 16px}
+.panelbox2{border:1px solid var(--silver);border-radius:20px;padding:22px}
+.hrs{width:100%;border-collapse:collapse;font-size:14px}
+.hrs td{padding:9px 0;border-bottom:1px solid var(--line)}.hrs tr:last-child td{border-bottom:0}.hrs td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.tl{color:var(--graphite);text-decoration:none;border-bottom:1px solid var(--silver);cursor:pointer}
+.tl:hover{border-color:var(--graphite)}
+.field textarea{border:1px solid var(--silver);border-radius:12px;padding:12px 14px;font:inherit;font-size:14px;width:100%;resize:vertical}
+.field input[type=file]{height:auto;padding:10px 14px}
+@media (max-width:1000px){.two-col{grid-template-columns:1fr}.revs{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -179,9 +207,9 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
   <div class="site noscroll" id="siteScroll">
     <div class="nav">
       <div class="logo">Elite Nail &amp; Spa<small>Annapolis</small></div>
-      <nav><a data-jump="services">Services</a><a data-jump="gallery">Gallery</a><a data-jump="visit">Visit</a><a data-jump="book" class="btn" style="color:#fff">Book Now</a></nav>
+      <nav><a data-jump="services">Services</a><a data-jump="gallery">Gallery</a><a data-jump="about">About</a><a data-jump="visit">Visit</a><a data-jump="book" class="btn" style="color:#fff">Book Now</a></nav>
     </div>
-    <div class="hero">
+    <div class="hero" data-home>
       <div>
         <div class="eyebrow">Nail spa · 167 Jennifer Rd, Annapolis</div>
         <h1>Clean, quiet, beautifully finished.</h1>
@@ -191,13 +219,13 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
       <div class="panel"><b>Hours</b>Mon to Fri 9:00 AM to 8:00 PM<br>Sat 9:00 AM to 7:00 PM<br>Sun 10:00 AM to 5:00 PM<br><b style="margin-top:12px">Location</b>167 Jennifer Rd<br>Annapolis, MD 21401<br>410-571-8511</div>
     </div>
 
-    <div class="sec" id="services">
+    <div class="sec" data-home id="services">
       <h2>Services</h2><p class="sub">Select one or more, then book below.</p>
       <div class="cats" id="wcats"></div>
       <div class="grid" id="wgrid"></div>
     </div>
 
-    <div class="sec" id="book">
+    <div class="sec" data-home id="book">
       <h2>Book your visit</h2><p class="sub">Choose a date and time. Open seven days a week.</p>
       <div class="bookwrap">
         <div class="card">
@@ -218,7 +246,7 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
       </div>
     </div>
 
-    <div class="sec" id="gallery">
+    <div class="sec" data-home id="gallery">
       <h2>Gallery</h2><p class="sub">A look at our space and our work.</p>
       <div class="slider">
         <div class="track noscroll" id="gal" tabindex="0" role="region" aria-label="Photo gallery, scroll sideways"></div>
@@ -229,10 +257,91 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
       <div class="count">Swipe, drag or use the arrows</div>
     </div>
 
-    <div class="sec" id="visit">
-      <h2>Visit</h2><p class="sub">Elite Nail &amp; Spa, 167 Jennifer Rd, Annapolis, MD 21401. Call 410-571-8511. Mon to Fri 9:00 AM to 8:00 PM, Sat 9:00 AM to 7:00 PM, Sun 10:00 AM to 5:00 PM.</p>
+    <div class="sec" data-home id="about">
+      <div class="two-col">
+        <div>
+          <h2>About us</h2>
+          <p class="body">At Elite Nail &amp; Spa, we have proudly served the Annapolis community since 2012 from our location at 167-K Jennifer Road. As a family-owned salon, our mission has always been to create a welcoming space where clients feel valued, relaxed and pampered.</p>
+          <p class="body">Cleanliness and comfort are at the heart of everything we do. Our tools are thoroughly sanitized, and our spa offers a peaceful escape from the rush of daily life. Over the years, we have grown into a close-knit team that takes pride in precise nail care and sincere service.</p>
+          <p class="body">Many of our clients come in for the nails but return for the people. We are honored by the trust and loyalty of those who have been with us since the beginning.</p>
+        </div>
+        <div class="rate">
+          <div class="big">5.0</div>
+          <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <div class="sub" style="margin:4px 0 0">5 reviews on Nearie</div>
+          <div class="cats5"><span>Service 5.0</span><span>Value 5.0</span><span>Location 5.0</span><span>Cleanliness 5.0</span></div>
+        </div>
+      </div>
     </div>
-    <div class="sfoot"><span>© Elite Nail &amp; Spa</span><span>Terms · Privacy Policy</span></div>
+
+    <div class="sec" data-home id="reviews">
+      <h2>What clients say</h2><p class="sub">Short excerpts from reviews on <a class="tl" href="https://nearie.com/elite-nails-spa/" target="_blank" rel="noopener">Nearie</a>.</p>
+      <div class="revs">
+        <figure class="rev"><div class="stars">★★★★★</div><blockquote>“Always excellent work, and great customer service.”</blockquote><figcaption>Beverley · April 2026</figcaption></figure>
+        <figure class="rev"><div class="stars">★★★★★</div><blockquote>“Steady hand, no ripples, just perfection.”</blockquote><figcaption>Michelle E. · August 2025</figcaption></figure>
+        <figure class="rev"><div class="stars">★★★★★</div><blockquote>“Very clean and amazing atmosphere.”</blockquote><figcaption>Bree M. · June 2025</figcaption></figure>
+        <figure class="rev"><div class="stars">★★★★★</div><blockquote>“I decided to try Elite nails a few months ago and have walked away happy every time!”</blockquote><figcaption>Debbie M. · June 2025</figcaption></figure>
+        <figure class="rev"><div class="stars">★★★★★</div><blockquote>“The atmosphere is friendly and inviting. The staff are fabulous.”</blockquote><figcaption>Chris B. · June 2025</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="sec" data-home id="faq">
+      <h2>Frequently asked questions</h2><p class="sub">Quick answers before you visit.</p>
+      <div class="faq">
+        <details><summary>What kind of safety standards do you follow?</summary><p>Our spa follows strict sanitation protocols, including hospital-grade sterilization, disposable tools where needed, and regular disinfecting. Cleanliness and client safety are top priorities.</p></details>
+        <details><summary>Do you do detailed nail art or custom designs?</summary><p>Yes. Whether it is minimalist accents or intricate holiday designs, our technicians specialize in hand-painted nail art, perfect for events around Annapolis or just treating yourself.</p></details>
+        <details><summary>Is Elite Nail &amp; Spa a good spot for a wedding or bridal party?</summary><p>Absolutely. We host group appointments for weddings, bridal showers and proms. Many local brides-to-be trust us to pamper their crew before celebrations.</p></details>
+        <details><summary>Can I choose who does my nails?</summary><p>Of course. If you have a favorite technician, just mention their name when booking. Many regulars stick with their go-to expert for consistent results and comfort.</p></details>
+        <details><summary>What is the difference between gel and dip powder nails?</summary><p>Gel polish offers a glossy finish and lasts about 2 weeks. Dip powder is thicker and can hold up for 3 to 4 weeks. We can help you decide what fits your style best.</p></details>
+        <details><summary>Can I walk in, or should I book ahead?</summary><p>We welcome walk-ins, but weekends and afternoons get busy. Booking ahead is your best bet for shorter waits and your preferred technician.</p></details>
+      </div>
+    </div>
+
+    <div class="sec" data-home id="visit">
+      <h2>Hours and location</h2>
+      <div class="two-col" style="margin-top:18px">
+        <div class="panelbox2">
+          <table class="hrs"><tbody>
+            <tr><td>Monday</td><td>9:00 AM to 8:00 PM</td></tr><tr><td>Tuesday</td><td>9:00 AM to 8:00 PM</td></tr><tr><td>Wednesday</td><td>9:00 AM to 8:00 PM</td></tr><tr><td>Thursday</td><td>9:00 AM to 8:00 PM</td></tr><tr><td>Friday</td><td>9:00 AM to 8:00 PM</td></tr><tr><td>Saturday</td><td>9:00 AM to 7:00 PM</td></tr><tr><td>Sunday</td><td>10:00 AM to 5:00 PM</td></tr>
+          </tbody></table>
+        </div>
+        <div class="panelbox2">
+          <div class="eyebrow">Find us</div>
+          <p class="body" style="margin-top:10px">167 Jennifer Rd<br>Annapolis, MD 21401<br>410-571-8511</p>
+          <a class="btn" style="margin-top:6px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=167+Jennifer+Rd+Annapolis+MD+21401">Get directions</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec careers" id="careers" hidden>
+      <a class="tl" href="#" id="backhome">&larr; Back to site</a>
+      <h2 style="margin-top:14px">Careers</h2>
+      <p class="sub">Join a family-owned salon that has served Annapolis since 2012.</p>
+      <div class="two-col">
+        <div>
+          <p class="body">We are a close-knit team that takes pride in precise nail care and sincere service. If you enjoy making people feel relaxed and pampered, we would like to hear from you.</p>
+          <p class="body"><b>Positions we hire for</b><br>Nail technician<br>Receptionist<br>Other roles</p>
+          <p class="body"><b>What helps</b><br>Hands-on nail experience and a current license, if you are a technician. Friendly, reliable and careful with cleanliness.</p>
+          <p class="body">Prefer to talk first? Call 410-571-8511 or stop by 167 Jennifer Rd.</p>
+        </div>
+        <form class="card" id="jobform" novalidate>
+          <h3>Job application</h3>
+          <div class="field"><label for="jn">Full name</label><input id="jn" autocomplete="name"></div>
+          <div class="field"><label for="jp">Phone</label><input id="jp" inputmode="tel" autocomplete="tel"></div>
+          <div class="field"><label for="je">Email</label><input id="je" type="email" autocomplete="email"></div>
+          <div class="field"><label for="jr">Position</label><select id="jr"><option>Nail technician</option><option>Receptionist</option><option>Other</option></select></div>
+          <div class="field"><label for="jy">Years of experience</label><input id="jy" inputmode="numeric"></div>
+          <div class="field"><label for="jl">Nail technician license</label><select id="jl"><option>Yes, current</option><option>In progress</option><option>No</option></select></div>
+          <div class="field"><label for="ja">Availability</label><input id="ja" placeholder="Days and hours you can work"></div>
+          <div class="field"><label for="jm">Tell us about yourself</label><textarea id="jm" rows="4"></textarea></div>
+          <div class="field"><label for="jf">Resume (optional)</label><input id="jf" type="file" accept=".pdf,.doc,.docx"></div>
+          <div style="margin-top:16px"><button class="btn" type="submit" style="width:100%">Submit application</button></div>
+          <div class="note">Preview only. This form does not send anything yet.</div>
+          <div class="ok" id="jok" hidden></div>
+        </form>
+      </div>
+    </div>
+    <div class="sfoot"><span>© Elite Nail &amp; Spa</span><span><a class="tl" href="#careers">Careers</a> · Terms · Privacy Policy</span></div>
   </div>
 </div>
 
@@ -471,6 +580,32 @@ function renderCal(){
   window.addEventListener("pointerup",()=>{if(!down)return;down=false;track.classList.remove("drag");const i=items.findIndex(f=>f.offsetLeft+f.offsetWidth/2>track.scrollLeft+track.clientWidth/2-1);go(i<0?items.length-1:i)});
 })();
 wCats();wGrid();wDates();wSum();renderAdmin();
+
+/* routing: #careers shows the careers screen */
+(function(){
+  const c=document.getElementById("careers");
+  function route(){
+    const on=location.hash==="#careers";
+    document.querySelectorAll("[data-home]").forEach(e=>e.hidden=on);
+    c.hidden=!on;
+    document.getElementById("siteScroll").scrollTop=0;
+  }
+  window.addEventListener("hashchange",route);route();
+  document.getElementById("backhome").onclick=e=>{e.preventDefault();history.pushState(null,"",location.pathname+location.search);route()};
+  /* nav jumps from the careers screen go home first */
+  document.addEventListener("click",e=>{
+    const j=e.target.closest("[data-jump]");
+    if(j&&location.hash==="#careers"){history.pushState(null,"",location.pathname+location.search);route();
+      setTimeout(()=>{const el=document.getElementById(j.dataset.jump);if(el)document.getElementById("siteScroll").scrollTo({top:el.offsetTop-70})},30)}
+  },true);
+  document.getElementById("jobform").addEventListener("submit",e=>{
+    e.preventDefault();
+    const n=document.getElementById("jn").value.trim();
+    if(!n||!document.getElementById("jp").value.trim()){const o=document.getElementById("jok");o.hidden=false;o.textContent="Please enter your name and phone number.";return}
+    const o=document.getElementById("jok");o.hidden=false;
+    o.textContent="Thanks, "+n+". This is a preview, so your application was not sent. To apply now, call 410-571-8511.";
+  });
+})();
 </script>
 </body>
 </html>
