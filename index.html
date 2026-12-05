@@ -587,7 +587,7 @@ function renderCal(){
   srcs.forEach((src,k)=>{const i=k+1;
     const f=document.createElement("figure");f.className="shot";f.textContent="Photo "+i;
     const im=new Image();im.alt="Elite Nail & Spa photo "+i;im.draggable=false;
-    im.onload=()=>{f.textContent="";f.appendChild(im);build()};im.onerror=()=>{f.remove();build()};im.loading="lazy";im.src=src;
+    im.onload=()=>{f.textContent="";f.appendChild(im);build()};im.onerror=()=>{f.remove();build()};im.src=src;
     track.appendChild(f);
   });
   build();
