@@ -508,7 +508,7 @@ function wDates(){
   if(!w.month){const d=new Date(w.date);w.month=new Date(d.getFullYear(),d.getMonth(),1).getTime()}
   if(!sel.options.length){
     const t=new Date(TODAY);
-    for(let i=0;i<24;i++){const m=new Date(t.getFullYear(),t.getMonth()+i,1);
+    for(let i=0;i<12;i++){const m=new Date(t.getFullYear(),t.getMonth()+i,1);
       const o=document.createElement("option");o.value=m.getTime();o.textContent=MONTHS_LONG[m.getMonth()]+" "+m.getFullYear();sel.appendChild(o)}
   }
   sel.value=String(w.month);
