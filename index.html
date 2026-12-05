@@ -571,6 +571,7 @@ function renderCal(){
     if(!items.length)return;
     const c=track.scrollLeft+track.clientWidth/2;
     let best=0,d=1e9;items.forEach((f,i)=>{const m=Math.abs(f.offsetLeft+f.offsetWidth/2-c);if(m<d){d=m;best=i}});
+    if(track.scrollLeft<8)best=0;else if(track.scrollLeft+track.clientWidth>=track.scrollWidth-8)best=items.length-1;
     [...dots.children].forEach((b,i)=>b.classList.toggle("on",i===best));
     prev.disabled=track.scrollLeft<8;
     next.disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-8;
