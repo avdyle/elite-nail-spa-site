@@ -608,7 +608,7 @@ function renderCal(){
 (function(){
   const track=document.getElementById("gal"),dots=document.getElementById("gdots");
   const GAP=18;let items=[],n=0,ticking=false,best=0,idle=null,down=false;
-  const srcs=[];for(let i=1;i<=13;i++)srcs.push("photos/instagram/ig-"+String(i).padStart(2,"0")+".jpg");
+  const srcs=[];for(let i=1;i<=12;i++)srcs.push("photos/instagram/ig-"+String(i).padStart(2,"0")+".jpg");
   for(let c=0;c<3;c++)srcs.forEach((src,k)=>{
     const f=document.createElement("figure");f.className="shot";
     const im=new Image();im.alt="Elite Nail & Spa photo "+(k+1);im.draggable=false;
