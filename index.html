@@ -147,22 +147,18 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 .adm{display:none}.adm.on{display:block}
 @media (max-width:1000px){.hero{grid-template-columns:1fr}.hero .panel{justify-self:start}.grid{grid-template-columns:repeat(2,1fr)}.bookwrap,.two{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.admin{grid-template-columns:70px 1fr}.side button span.l{display:none}.side .logo,.side .me{display:none}.nav nav a{display:none}}
 
-.slider{position:relative}
-.track{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 6px;cursor:grab;outline-offset:4px}
+.slider{position:relative;margin:0 -48px}
+.track{position:relative;display:flex;align-items:center;gap:18px;overflow-x:auto;overflow-y:hidden;padding:44px 0 48px;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;cursor:grab;outline-offset:-4px}
+.track::before,.track::after{content:"";flex:0 0 var(--pad,20%)}
 .track.drag{scroll-snap-type:none;scroll-behavior:auto;cursor:grabbing;user-select:none}
-.shot{flex:0 0 auto;position:relative;height:460px;min-width:260px;border-radius:20px;border:1px solid var(--silver);overflow:hidden;background:linear-gradient(145deg,#fff,#d9dce1);scroll-snap-align:center;display:grid;place-items:center;color:var(--steel);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
-.shot img{display:block;height:100%;width:auto;max-width:none;-webkit-user-drag:none;user-select:none;pointer-events:none}
-.arrow{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.94);border:1px solid var(--silver);box-shadow:0 6px 18px rgba(20,24,30,.14);display:grid;place-items:center;z-index:2}
-.arrow svg{width:18px;height:18px;stroke:var(--graphite);fill:none;stroke-width:1.8}
-.arrow.prev{left:12px}.arrow.next{right:12px}
-.arrow[disabled]{opacity:0;pointer-events:none}
-.arrow:hover{border-color:var(--graphite)}
-.dots{display:flex;gap:8px;justify-content:center;margin-top:16px}
-.dots button{width:8px;height:8px;border-radius:99px;background:var(--silver);transition:width .2s,background .2s}
-.dots button.on{width:26px;background:var(--graphite)}
-.count{text-align:center;font-size:12px;color:var(--steel);margin-top:10px}
+.shot{flex:0 0 clamp(210px,23vw,320px);aspect-ratio:3/4;position:relative;border-radius:22px;border:1px solid var(--silver);overflow:hidden;background:linear-gradient(145deg,#fff,#d9dce1);scroll-snap-align:center;transform:scale(.84);opacity:.55;transform-origin:center;will-change:transform,opacity;box-shadow:0 14px 34px rgba(20,24,30,.14);display:grid;place-items:center;color:var(--steel);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:4px}
+.dots button{width:8px;height:8px;border-radius:99px;background:var(--silver);transition:width .25s,background .25s}
+.dots button.on{width:26px;background:var(--sage-deep)}
+.count{text-align:center;font-size:12px;color:var(--steel);margin-top:12px}
 .hero.hasimg{background-size:cover;background-position:center}
-@media (max-width:700px){.shot{height:340px;min-width:200px}.arrow{display:none}}
+@media (max-width:700px){.slider{margin:0 -22px}}
 
 [hidden]{display:none!important}
 .body{font-size:14.5px;line-height:1.65;color:#4a4f57;margin:12px 0;max-width:62ch}
@@ -199,7 +195,6 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 .rate .big{color:var(--sage-deep)}
 .cats5 span{border-color:var(--sage)}
 .sfoot{border-top:2px solid var(--sage)}
-.dots button.on{background:var(--sage-deep)}
 @media (max-width:700px){.hero .leaf{width:150px;height:150px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -271,12 +266,10 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
     <div class="sec" data-home id="gallery">
       <h2>Gallery</h2><p class="sub">A look at our space and our work.</p>
       <div class="slider">
-        <div class="track noscroll" id="gal" tabindex="0" role="region" aria-label="Photo gallery, scroll sideways"></div>
-        <button class="arrow prev" id="gprev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button class="arrow next" id="gnext" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <div class="track noscroll" id="gal" tabindex="0" role="region" aria-label="Photo gallery, swipe sideways"></div>
       </div>
       <div class="dots" id="gdots"></div>
-      <div class="count">Swipe, drag or use the arrows</div>
+      <div class="count">Swipe to browse</div>
     </div>
 
     <div class="sec" data-home id="about">
@@ -563,45 +556,51 @@ function renderCal(){
   $("#calbody").innerHTML=html;
 }
 
-/* gallery slider: photos live in /photos as gallery-1.jpg ... gallery-4.jpg */
+/* gallery slider: centered photo is largest; photos live in /photos/instagram (ig-01.jpg ...) then /photos */
 (function(){
-  const track=document.getElementById("gal"),dots=document.getElementById("gdots"),prev=document.getElementById("gprev"),next=document.getElementById("gnext");
-  const N=4;let items=[];
-  function update(){
-    if(!items.length)return;
-    const c=track.scrollLeft+track.clientWidth/2;
-    let best=0,d=1e9;items.forEach((f,i)=>{const m=Math.abs(f.offsetLeft+f.offsetWidth/2-c);if(m<d){d=m;best=i}});
-    if(track.scrollLeft<8)best=0;else if(track.scrollLeft+track.clientWidth>=track.scrollWidth-8)best=items.length-1;
+  const track=document.getElementById("gal"),dots=document.getElementById("gdots");
+  const GAP=18;let items=[],ticking=false;
+  function frame(){
+    ticking=false;if(!items.length)return;
+    const c=track.scrollLeft+track.clientWidth/2;let best=0,bd=1e9;
+    items.forEach((f,i)=>{
+      const d=Math.abs(f.offsetLeft+f.offsetWidth/2-c);
+      const t=Math.min(1,d/(f.offsetWidth+GAP));
+      f.style.transform="scale("+(1.14-0.30*t).toFixed(3)+")";
+      f.style.opacity=(1-0.45*t).toFixed(3);
+      f.style.zIndex=t<0.5?2:1;
+      if(d<bd){bd=d;best=i}
+    });
     [...dots.children].forEach((b,i)=>b.classList.toggle("on",i===best));
-    prev.disabled=track.scrollLeft<8;
-    next.disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-8;
   }
-  function go(i){i=Math.max(0,Math.min(items.length-1,i));items[i].scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"})}
-  function current(){return [...dots.children].findIndex(b=>b.classList.contains("on"))}
-  function build(){
+  function request(){if(!ticking){ticking=true;requestAnimationFrame(frame)}}
+  function layout(){
     items=[...track.querySelectorAll(".shot")];
+    if(items.length)track.style.setProperty("--pad",Math.max(0,(track.clientWidth-items[0].offsetWidth)/2-GAP)+"px");
     dots.innerHTML="";items.forEach((_,i)=>{const b=document.createElement("button");b.setAttribute("aria-label","Go to photo "+(i+1));b.onclick=()=>go(i);dots.appendChild(b)});
-    update();
+    frame();
   }
-  const srcs=[];for(let i=1;i<=21;i++)srcs.push("photos/instagram/ig-"+String(i).padStart(2,"0")+".jpg");for(let i=1;i<=N;i++)srcs.push("photos/gallery-"+i+".jpg");
-  srcs.forEach((src,k)=>{const i=k+1;
-    const f=document.createElement("figure");f.className="shot";f.textContent="Photo "+i;
-    const im=new Image();im.alt="Elite Nail & Spa photo "+i;im.draggable=false;
-    im.onload=()=>{f.textContent="";f.appendChild(im);build()};im.onerror=()=>{f.remove();build()};im.src=src;
+  function go(i){i=Math.max(0,Math.min(items.length-1,i));const f=items[i];track.scrollTo({left:f.offsetLeft+f.offsetWidth/2-track.clientWidth/2,behavior:"smooth"})}
+  function current(){return [...dots.children].findIndex(b=>b.classList.contains("on"))}
+  const srcs=[];for(let i=1;i<=13;i++)srcs.push("photos/instagram/ig-"+String(i).padStart(2,"0")+".jpg");for(let i=1;i<=4;i++)srcs.push("photos/gallery-"+i+".jpg");
+  srcs.forEach((src,k)=>{
+    const f=document.createElement("figure");f.className="shot";
+    const im=new Image();im.alt="Elite Nail & Spa photo "+(k+1);im.draggable=false;
+    im.onload=()=>{if(im.naturalWidth/im.naturalHeight>1.5)im.style.objectPosition="12% center";f.appendChild(im)};
+    im.onerror=()=>{f.remove();layout()};im.src=src;
     track.appendChild(f);
   });
-  build();
-  prev.onclick=()=>go(current()-1);next.onclick=()=>go(current()+1);
-  track.addEventListener("scroll",()=>requestAnimationFrame(update),{passive:true});
-  window.addEventListener("resize",update);
+  layout();
+  track.addEventListener("scroll",request,{passive:true});
+  window.addEventListener("resize",layout);
   track.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();go(current()+1)}if(e.key==="ArrowLeft"){e.preventDefault();go(current()-1)}});
+  /* mouse drag; touch uses native swipe */
+  let down=false,sx=0,sl=0;
+  track.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")return;down=true;sx=e.clientX;sl=track.scrollLeft;track.classList.add("drag")});
+  window.addEventListener("pointermove",e=>{if(down)track.scrollLeft=sl-(e.clientX-sx)});
+  window.addEventListener("pointerup",()=>{if(!down)return;down=false;track.classList.remove("drag");go(current())});
   /* hero photo */
   const hi=new Image();hi.onload=()=>{const el=document.querySelector(".hero");el.classList.add("hasimg");el.style.backgroundImage="linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,.68)),url(photos/hero.jpg)"};hi.src="photos/hero.jpg";
-  /* mouse drag; touch uses native swipe */
-  let down=false,sx=0,sl=0,moved=false;
-  track.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")return;down=true;moved=false;sx=e.clientX;sl=track.scrollLeft;track.classList.add("drag")});
-  window.addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-sx;if(Math.abs(dx)>3)moved=true;track.scrollLeft=sl-dx});
-  window.addEventListener("pointerup",()=>{if(!down)return;down=false;track.classList.remove("drag");const i=items.findIndex(f=>f.offsetLeft+f.offsetWidth/2>track.scrollLeft+track.clientWidth/2-1);go(i<0?items.length-1:i)});
 })();
 wCats();wGrid();wDates();wSum();renderAdmin();
 
