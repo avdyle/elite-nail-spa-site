@@ -149,7 +149,7 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 
 .slider{position:relative;margin:0 -48px}
 .track{position:relative;display:flex;align-items:center;gap:18px;overflow-x:auto;overflow-y:hidden;padding:44px 0 48px;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;cursor:grab;outline-offset:-4px}
-.track::before,.track::after{content:"";flex:0 0 var(--pad,20%)}
+.track::before,.track::after{content:"";flex:0 0 var(--pad,0px)}
 .track.drag{scroll-snap-type:none;scroll-behavior:auto;cursor:grabbing;user-select:none}
 .shot{flex:0 0 clamp(210px,23vw,320px);aspect-ratio:3/4;position:relative;border-radius:22px;border:1px solid var(--silver);overflow:hidden;background:linear-gradient(145deg,#fff,#d9dce1);scroll-snap-align:center;transform:scale(.84);opacity:.55;transform-origin:center;will-change:transform,opacity;box-shadow:0 14px 34px rgba(20,24,30,.14);display:grid;place-items:center;color:var(--steel);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none;pointer-events:none}
@@ -556,13 +556,20 @@ function renderCal(){
   $("#calbody").innerHTML=html;
 }
 
-/* gallery slider: centered photo is largest; photos live in /photos/instagram (ig-01.jpg ...) then /photos */
+/* gallery slider: infinite loop (3 copies of the set, silently re-centered when idle); centered photo is largest */
 (function(){
   const track=document.getElementById("gal"),dots=document.getElementById("gdots");
-  const GAP=18;let items=[],ticking=false;
+  const GAP=18;let items=[],n=0,ticking=false,best=0,idle=null,down=false;
+  const srcs=[];for(let i=1;i<=13;i++)srcs.push("photos/instagram/ig-"+String(i).padStart(2,"0")+".jpg");
+  for(let c=0;c<3;c++)srcs.forEach((src,k)=>{
+    const f=document.createElement("figure");f.className="shot";
+    const im=new Image();im.alt="Elite Nail & Spa photo "+(k+1);im.draggable=false;
+    im.onload=()=>{f.appendChild(im)};im.onerror=()=>{f.remove();layout()};im.src=src;
+    track.appendChild(f);
+  });
   function frame(){
     ticking=false;if(!items.length)return;
-    const c=track.scrollLeft+track.clientWidth/2;let best=0,bd=1e9;
+    const c=track.scrollLeft+track.clientWidth/2;let bd=1e9;
     items.forEach((f,i)=>{
       const d=Math.abs(f.offsetLeft+f.offsetWidth/2-c);
       const t=Math.min(1,d/(f.offsetWidth+GAP));
@@ -571,34 +578,41 @@ function renderCal(){
       f.style.zIndex=t<0.5?2:1;
       if(d<bd){bd=d;best=i}
     });
-    [...dots.children].forEach((b,i)=>b.classList.toggle("on",i===best));
+    [...dots.children].forEach((b,i)=>b.classList.toggle("on",i===best%n));
   }
   function request(){if(!ticking){ticking=true;requestAnimationFrame(frame)}}
+  function setW(){return items[n].offsetLeft-items[0].offsetLeft}
+  function centerLeft(i){const f=items[i];return f.offsetLeft+f.offsetWidth/2-track.clientWidth/2}
+  function jump(left){const prev=track.style.scrollBehavior;track.style.scrollBehavior="auto";track.scrollLeft=left;track.style.scrollBehavior=prev}
   function layout(){
-    items=[...track.querySelectorAll(".shot")];
-    if(items.length)track.style.setProperty("--pad",Math.max(0,(track.clientWidth-items[0].offsetWidth)/2-GAP)+"px");
-    dots.innerHTML="";items.forEach((_,i)=>{const b=document.createElement("button");b.setAttribute("aria-label","Go to photo "+(i+1));b.onclick=()=>go(i);dots.appendChild(b)});
+    items=[...track.querySelectorAll(".shot")];n=Math.floor(items.length/3);if(!n)return;
+    dots.innerHTML="";for(let i=0;i<n;i++){const b=document.createElement("button");b.setAttribute("aria-label","Go to photo "+(i+1));b.onclick=()=>go(i);dots.appendChild(b)}
+    track.style.setProperty("--pad",Math.max(0,(track.clientWidth-items[0].offsetWidth)/2-GAP)+"px");
+    jump(centerLeft(n+(best%n)));frame();
+  }
+  /* go to photo i (0..n-1), using the nearest copy so it never spins the long way round */
+  function go(i){
+    let bi=i,bd=1e9;const cur=track.scrollLeft;
+    for(let c=0;c<3;c++){const d=Math.abs(centerLeft(c*n+i)-cur);if(d<bd){bd=d;bi=c*n+i}}
+    track.scrollTo({left:centerLeft(bi),behavior:"smooth"});
+  }
+  function step(dir){track.scrollTo({left:centerLeft(Math.max(0,Math.min(items.length-1,best+dir))),behavior:"smooth"})}
+  /* when scrolling stops, slide back to the middle copy without any visible change */
+  function settle(){
+    if(down||!n)return;
+    frame();
+    if(best<n)jump(track.scrollLeft+setW());else if(best>=2*n)jump(track.scrollLeft-setW());
     frame();
   }
-  function go(i){i=Math.max(0,Math.min(items.length-1,i));const f=items[i];track.scrollTo({left:f.offsetLeft+f.offsetWidth/2-track.clientWidth/2,behavior:"smooth"})}
-  function current(){return [...dots.children].findIndex(b=>b.classList.contains("on"))}
-  const srcs=[];for(let i=1;i<=13;i++)srcs.push("photos/instagram/ig-"+String(i).padStart(2,"0")+".jpg");
-  srcs.forEach((src,k)=>{
-    const f=document.createElement("figure");f.className="shot";
-    const im=new Image();im.alt="Elite Nail & Spa photo "+(k+1);im.draggable=false;
-    im.onload=()=>{if(im.naturalWidth/im.naturalHeight>1.5)im.style.objectPosition="12% center";f.appendChild(im)};
-    im.onerror=()=>{f.remove();layout()};im.src=src;
-    track.appendChild(f);
-  });
-  layout();
-  track.addEventListener("scroll",request,{passive:true});
+  track.addEventListener("scroll",()=>{request();clearTimeout(idle);idle=setTimeout(settle,140)},{passive:true});
   window.addEventListener("resize",layout);
-  track.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();go(current()+1)}if(e.key==="ArrowLeft"){e.preventDefault();go(current()-1)}});
+  track.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();step(1)}if(e.key==="ArrowLeft"){e.preventDefault();step(-1)}});
   /* mouse drag; touch uses native swipe */
-  let down=false,sx=0,sl=0;
+  let sx=0,sl=0;
   track.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")return;down=true;sx=e.clientX;sl=track.scrollLeft;track.classList.add("drag")});
   window.addEventListener("pointermove",e=>{if(down)track.scrollLeft=sl-(e.clientX-sx)});
-  window.addEventListener("pointerup",()=>{if(!down)return;down=false;track.classList.remove("drag");go(current())});
+  window.addEventListener("pointerup",()=>{if(!down)return;down=false;track.classList.remove("drag");track.scrollTo({left:centerLeft(best),behavior:"smooth"})});
+  layout();
   /* hero photo */
   const hi=new Image();hi.onload=()=>{const el=document.querySelector(".hero");el.classList.add("hasimg");el.style.backgroundImage="linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,.68)),url(photos/hero.jpg)"};hi.src="photos/hero.jpg";
 })();
