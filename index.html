@@ -502,13 +502,13 @@ function wSum(){
    :`<div class="empty" style="color:var(--steel)">Select at least one service above.</div>`;
   $("#wconfirm").disabled=!(ids.length&&w.time!=null);
 }
+const BOOKMIN=Math.max(TODAY,new Date(2027,0,1).getTime());
 function wDates(){
   const sel=document.getElementById("wmonth");
-  if(!w.date)w.date=TODAY;
+  if(!w.date)w.date=BOOKMIN;
   if(!w.month){const d=new Date(w.date);w.month=new Date(d.getFullYear(),d.getMonth(),1).getTime()}
   if(!sel.options.length){
-    const t=new Date(TODAY);
-    for(let i=0;i<12;i++){const m=new Date(t.getFullYear(),t.getMonth()+i,1);
+    for(let i=0;i<12;i++){const m=new Date(2027,i,1);
       const o=document.createElement("option");o.value=m.getTime();o.textContent=MONTHS_LONG[m.getMonth()]+" "+m.getFullYear();sel.appendChild(o)}
   }
   sel.value=String(w.month);
@@ -517,7 +517,7 @@ function wDates(){
   for(let i=0;i<first.getDay();i++)h+='<div></div>';
   for(let d=1;d<=dim;d++){
     const t=new Date(first.getFullYear(),first.getMonth(),d).getTime();
-    h+=`<button class="day ${t===w.date?"on":""} ${t===TODAY?"today":""}" data-wd="${t}" ${t<TODAY?"disabled":""} aria-label="${fmtD(t)}">${d}</button>`;
+    h+=`<button class="day ${t===w.date?"on":""} ${t===TODAY?"today":""}" data-wd="${t}" ${t<BOOKMIN?"disabled":""} aria-label="${fmtD(t)}">${d}</button>`;
   }
   document.getElementById("wcal").innerHTML=h;
   wTimes();
@@ -525,7 +525,7 @@ function wDates(){
 document.getElementById("wmonth").addEventListener("change",e=>{
   w.month=+e.target.value;
   const first=new Date(w.month);
-  w.date=Math.max(TODAY,new Date(first.getFullYear(),first.getMonth(),1).getTime());
+  w.date=Math.max(BOOKMIN,new Date(first.getFullYear(),first.getMonth(),1).getTime());
   w.time=null;wDates();wSum();
 });
 function wTimes(){
