@@ -20,4 +20,4 @@ Live preview: https://avdyle.github.io/elite-nail-spa-site/
 - The booking and job application forms only show a preview message. Connecting them to a real service is still to do.
 - The booking month list is fixed to 2027 (search `new Date(2027`).
 - Overview, FAQs and review excerpts came from a Nearie listing. Confirm them with the owner before launch.
-- The address in the browser bar shows `yourdomain.com` as a placeholder.
+- The owner back end is hidden from visitors. Open the site with `#owner` on the end of the address to see it.

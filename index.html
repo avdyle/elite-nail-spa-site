@@ -24,11 +24,14 @@ button{cursor:pointer;background:none;border:0}
 .noscroll{scrollbar-width:none;-ms-overflow-style:none}
 .noscroll::-webkit-scrollbar{display:none;width:0;height:0}
 
-.switch{flex:none;display:flex;gap:6px;justify-content:center;padding:12px 16px 4px}
+.switch{flex:none;display:none;gap:6px;justify-content:center;padding:12px 16px 4px}
 .switch button{padding:9px 20px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--silver);background:var(--paper)}
 .switch button.on{background:var(--graphite);color:#fff;border-color:var(--graphite)}
-.stage{flex:1;min-height:0;padding:10px 16px 16px;display:flex}
-.screen{flex:1;min-width:0;display:none;background:var(--paper);border-radius:16px;border:1px solid var(--silver);overflow:hidden;flex-direction:column;box-shadow:0 18px 50px rgba(20,24,30,.14)}
+body.dev .switch{display:flex}
+.stage{flex:1;min-height:0;padding:0;display:flex}
+body.dev .stage{padding:10px 16px 16px}
+.screen{flex:1;min-width:0;display:none;background:var(--paper);overflow:hidden;flex-direction:column}
+body.dev .screen{border-radius:16px;border:1px solid var(--silver);box-shadow:0 18px 50px rgba(20,24,30,.14)}
 .screen.on{display:flex}
 
 /* browser chrome */
@@ -234,7 +237,6 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 
 <!-- ============ WEBSITE ============ -->
 <div class="screen on" id="scr-site">
-  <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url">yourdomain.com</div><div style="width:45px"></div></div>
   <div class="site noscroll" id="siteScroll">
     <div class="nav">
       <div class="logo">Elite Nail &amp; Spa<small>Annapolis</small></div>
@@ -480,6 +482,7 @@ const bSvc=b=>b.ids.map(i=>svc(i).n).join(", ");
 const bTot=b=>b.ids.reduce((a,i)=>a+svc(i).p,0);
 
 /* ---- screen switch ---- */
+if(location.hash==="#owner")document.body.classList.add("dev");
 document.querySelectorAll(".switch button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".switch button").forEach(x=>x.classList.toggle("on",x===b));
   $("#scr-site").classList.toggle("on",b.dataset.screen==="site");
