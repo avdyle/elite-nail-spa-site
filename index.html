@@ -259,7 +259,7 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
         <p>Manicures, pedicures and gel work. Pick your services, choose a time, and you are booked in under a minute.</p>
         <button class="btn" data-jump="book">Book an appointment</button>
       </div>
-      <div class="panel"><b>Hours</b>Mon to Fri 9:00 AM to 8:00 PM<br>Sat 9:00 AM to 7:00 PM<br>Sun 10:00 AM to 5:00 PM<br><b style="margin-top:12px">Location</b>167 Jennifer Rd<br>Annapolis, MD 21401<br>410-571-8511</div>
+      <div class="panel"><b>Hours</b>Daily 9:00 AM to 7:00 PM<br><b style="margin-top:12px">Location</b>167 Jennifer Rd<br>Annapolis, MD 21401<br>410-571-8511</div>
     </div>
 
     <div class="sec" data-home id="services">
@@ -344,7 +344,7 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
       <div class="two-col" style="margin-top:18px">
         <div class="panelbox2">
           <table class="hrs"><tbody>
-            <tr><td>Monday</td><td>9:00 AM to 8:00 PM</td></tr><tr><td>Tuesday</td><td>9:00 AM to 8:00 PM</td></tr><tr><td>Wednesday</td><td>9:00 AM to 8:00 PM</td></tr><tr><td>Thursday</td><td>9:00 AM to 8:00 PM</td></tr><tr><td>Friday</td><td>9:00 AM to 8:00 PM</td></tr><tr><td>Saturday</td><td>9:00 AM to 7:00 PM</td></tr><tr><td>Sunday</td><td>10:00 AM to 5:00 PM</td></tr>
+            <tr><td>Monday</td><td>9:00 AM to 7:00 PM</td></tr><tr><td>Tuesday</td><td>9:00 AM to 7:00 PM</td></tr><tr><td>Wednesday</td><td>9:00 AM to 7:00 PM</td></tr><tr><td>Thursday</td><td>9:00 AM to 7:00 PM</td></tr><tr><td>Friday</td><td>9:00 AM to 7:00 PM</td></tr><tr><td>Saturday</td><td>9:00 AM to 7:00 PM</td></tr><tr><td>Sunday</td><td>9:00 AM to 7:00 PM</td></tr>
           </tbody></table>
         </div>
         <div class="panelbox2">
@@ -458,7 +458,7 @@ const day0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
 const TODAY=day0(new Date());
 const addDays=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return day0(d)};
 const closed=t=>false;
-const hrs=t=>{const g=new Date(t).getDay();return g===0?[600,1020]:g===6?[540,1140]:[540,1200]};
+const hrs=t=>{const g=new Date(t).getDay();return [540,1140]};
 const fmtT=m=>{const h=Math.floor(m/60),mm=m%60;return (h>12?h-12:h)+":"+String(mm).padStart(2,"0")+(h>=12?" PM":" AM")};
 const fmtD=t=>{const d=new Date(t);return DAYS[d.getDay()]+", "+MONTHS[d.getMonth()]+" "+d.getDate()};
 const money=n=>"$"+n;
@@ -592,14 +592,14 @@ function renderCal(){
   const days=[...Array(7)].map((_,i)=>addDays(weekStart,i));
   $("#weekLabel").textContent=fmtD(days[0])+" to "+fmtD(days[6]);
   $("#calhead").innerHTML="<div></div>"+days.map(t=>`<div class="${t===TODAY?"today":""}">${DAYS[new Date(t).getDay()]}<small>${new Date(t).getDate()}${t===TODAY?" · today":""}</small></div>`).join("");
-  let hours='<div class="hours">';for(let h=9;h<20;h++){hours+=`<div>${h>12?h-12:h} ${h>=12?"PM":"AM"}</div><div></div>`}hours+="</div>";
+  let hours='<div class="hours">';for(let h=9;h<19;h++){hours+=`<div>${h>12?h-12:h} ${h>=12?"PM":"AM"}</div><div></div>`}hours+="</div>";
   const PX=48/60; // 48px per hour row pair? each hour = 96px (two 48px rows)
   let html=hours;
   days.forEach(t=>{
     const bs=bookings.filter(b=>b.date===t&&b.status!=="Cancelled").sort((a,b)=>a.start-b.start);
     const lanes=[];bs.forEach(b=>{let l=lanes.findIndex(e=>e<=b.start);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=b.start+b.dur;b._l=l});
     const n=Math.max(1,lanes.length);
-    html+=`<div class="col ${closed(t)?"closed":""}" style="height:${22*48}px">`+bs.map(b=>`<div class="blk ${b.status}" style="top:${(b.start-540)*1.6}px;height:${Math.max(b.dur*1.6-2,22)}px;left:calc(${b._l*100/n}% + 2px);width:calc(${100/n}% - 4px)" title="${b.name}: ${bSvc(b)}"><b>${b.name}</b>${fmtT(b.start)}</div>`).join("")+`</div>`;
+    html+=`<div class="col ${closed(t)?"closed":""}" style="height:${20*48}px">`+bs.map(b=>`<div class="blk ${b.status}" style="top:${(b.start-540)*1.6}px;height:${Math.max(b.dur*1.6-2,22)}px;left:calc(${b._l*100/n}% + 2px);width:calc(${100/n}% - 4px)" title="${b.name}: ${bSvc(b)}"><b>${b.name}</b>${fmtT(b.start)}</div>`).join("")+`</div>`;
   });
   $("#calbody").innerHTML=html;
 }
