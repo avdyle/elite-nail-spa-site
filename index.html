@@ -465,19 +465,9 @@ const fmtT=m=>{const h=Math.floor(m/60),mm=m%60;return (h>12?h-12:h)+":"+String(
 const fmtD=t=>{const d=new Date(t);return DAYS[d.getDay()]+", "+MONTHS[d.getMonth()]+" "+d.getDate()};
 const money=n=>"$"+n;
 
-/* ---- sample bookings (relative to today) ---- */
+/* ---- bookings: start empty, new requests are added by the booking form ---- */
 let nextId=100;
-const people=["Maya R.","Jordan T.","Priya S.","Dana K.","Chris L.","Alex M.","Sam P.","Nora B.","Lee W.","Tia G."];
 const bookings=[];
-(function seed(){
-  let open=[];for(let i=0;i<7;i++){const t=addDays(TODAY,i);if(!closed(t))open.push(t)}
-  const plan=[[0,600,[2]],[0,660,[10]],[0,780,[1,15]],[0,900,[4]],[1,630,[8,17]],[1,720,[12]],[1,840,[5,3]],[2,600,[11]],[2,690,[2]],[3,660,[9]],[3,780,[1]],[4,720,[10,14]]];
-  plan.forEach(([di,start,ids],k)=>{
-    if(!open[di])return;
-    const dur=ids.reduce((a,i)=>a+svc(i).d,0);
-    bookings.push({id:nextId++,name:people[k%people.length],ids,date:open[di],start,dur,pro:k%2?"Professional B":"Professional A",status:k%5===3?"Pending":"Confirmed",phone:""});
-  });
-})();
 const bSvc=b=>b.ids.map(i=>svc(i).n).join(", ");
 const bTot=b=>b.ids.reduce((a,i)=>a+svc(i).p,0);
 
@@ -532,10 +522,9 @@ document.getElementById("wmonth").addEventListener("change",e=>{
   w.time=null;wDates();wSum();
 });
 function wTimes(){
-  const d=new Date(w.date),seed=d.getDate()*7+d.getMonth();
-  const busy=bookings.filter(b=>b.date===w.date&&b.status!=="Cancelled").map(b=>b.start);
+    const busy=bookings.filter(b=>b.date===w.date&&b.status!=="Cancelled").map(b=>b.start);
   const out=[];const [h0,h1]=hrs(w.date);for(let m=h0;m<h1;m+=30)out.push(m);
-  $("#wtimes").innerHTML=out.map((m,i)=>{const nowMin=new Date().getHours()*60+new Date().getMinutes();const taken=busy.includes(m)||((i*5+seed)%4===0)||(w.date===TODAY&&m<=nowMin);
+  $("#wtimes").innerHTML=out.map((m,i)=>{const nowMin=new Date().getHours()*60+new Date().getMinutes();const taken=busy.includes(m)||(w.date===TODAY&&m<=nowMin);
     return `<button class="time ${w.time===m?"on":""}" data-wt="${m}" ${taken?"disabled":""}>${fmtT(m)}</button>`}).join("");
 }
 document.addEventListener("click",e=>{
