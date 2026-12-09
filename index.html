@@ -253,7 +253,7 @@ html,body{height:100%}
   .logo{font-size:15px;letter-spacing:.15em}
   .logo small{font-size:9px;letter-spacing:.3em}
   .nav nav a.btn{display:inline-flex;padding:10px 18px;font-size:13px}
-  .hero{margin:14px max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));padding:34px 22px 24px;grid-template-columns:minmax(0,1fr);gap:8px;border-radius:22px}
+  .hero{margin:14px max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));padding:32px 22px;grid-template-columns:minmax(0,1fr);gap:8px;border-radius:22px}
   .hero h1{font-size:38px;margin:10px 0 12px}
   .hero p{font-size:15px;margin-bottom:20px;max-width:none}
   .hero .panel{width:100%;margin-top:14px;justify-self:stretch}
@@ -277,6 +277,13 @@ html,body{height:100%}
   .btn{min-height:44px}
   .pill{padding:9px 16px}
   .sfoot{margin-top:44px;padding:22px var(--pr) calc(22px + var(--sab)) var(--pl);flex-direction:column;gap:6px}
+  .hero{text-align:center;justify-items:center}
+  .hero h1,.hero p{margin-left:auto;margin-right:auto}
+  .hero .panel{text-align:center}
+  .sec>h2,.sec>.sub,.sec>div>h2,.sec>div>.sub{text-align:center}
+  .sec h2::after{margin-left:8px}
+  .count,.dots{text-align:center}
+  .sfoot{align-items:center;text-align:center}
   @media (max-width:360px){.hero h1{font-size:33px}.sec h2{font-size:26px}.logo{font-size:13px}}
 }
 </style>
