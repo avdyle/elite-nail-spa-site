@@ -67,16 +67,16 @@ body.dev .screen{border-radius:16px;border:1px solid var(--silver);box-shadow:0 
 .chip{font-size:12.5px;font-weight:600;border:1px solid var(--silver);border-radius:999px;padding:8px 16px}
 .chip.on{background:var(--graphite);color:#fff;border-color:var(--graphite)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.svc{border:1px solid var(--silver);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.svc{border:1px solid var(--silver);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .svc h3{font-size:15.5px;font-weight:600}
-.svc .more{flex:1}
-.svc .more summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--steel);padding:2px 0}
+.svc .more summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .svc .more summary::-webkit-details-marker{display:none}
-.svc .more summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+.svc .more summary::after{content:"";flex:none;width:7px;height:7px;border-right:1.5px solid var(--steel);border-bottom:1.5px solid var(--steel);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
 .svc .more[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.svc .pr{display:flex;align-items:baseline;gap:10px}
+.svc .pr small{font-size:12px;font-weight:500;color:var(--steel)}
 .svc .more p{font-size:12.5px;line-height:1.45;color:#5b616a;margin-top:6px}
-.svc .meta{font-size:12px;color:var(--steel)}
-.svc .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:600;font-size:14px}
+.svc .foot{display:flex;justify-content:space-between;align-items:center;margin-top:0;font-weight:600;font-size:14px}
 .pill{font-size:12px;font-weight:600;border:1px solid var(--graphite);border-radius:999px;padding:7px 14px;white-space:nowrap}
 .pill.sel{background:var(--graphite);color:#fff}
 .bookwrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:start}
@@ -539,7 +539,7 @@ const w={cat:"All",cart:new Set(),open:new Set(),date:null,time:null};
 function wCats(){$("#wcats").innerHTML=CATS.map(c=>`<button class="chip ${c===w.cat?"on":""}" data-wc="${c}">${c}</button>`).join("")}
 function wGrid(){
   $("#wgrid").innerHTML=SERVICES.filter(s=>s.on&&(w.cat==="All"||s.c===w.cat)).map(s=>{const sel=w.cart.has(s.id);
-   return `<div class="svc"><h3>${s.n}</h3><details class="more" data-sid="${s.id}"${w.open.has(s.id)?" open":""}><summary>About this service</summary><p>${s.t}</p></details><div class="meta">from ${s.d} min</div><div class="foot"><span>from ${money(s.p)}</span><button class="pill ${sel?"sel":""}" data-ws="${s.id}" aria-pressed="${sel}">${sel?"Selected":"Select"}</button></div></div>`}).join("");
+   return `<div class="svc"><details class="more" data-sid="${s.id}"${w.open.has(s.id)?" open":""}><summary><h3>${s.n}</h3></summary><p>${s.t}</p></details><div class="foot"><div class="pr"><span>from ${money(s.p)}</span><small>${s.d} min</small></div><button class="pill ${sel?"sel":""}" data-ws="${s.id}" aria-pressed="${sel}">${sel?"Selected":"Select"}</button></div></div>`}).join("");
 }
 const wMins=()=>[...w.cart].reduce((a,i)=>a+svc(i).d,0),wTot=()=>[...w.cart].reduce((a,i)=>a+svc(i).p,0);
 function wSum(){
