@@ -16,6 +16,7 @@ Live preview: https://avdyle.github.io/elite-nail-spa-site/
 
 ## Still placeholder or not real
 - Services and prices are placeholders, not the real menu.
+- Technicians (Jennifer, Vincent, Dy, Lisa, Ann, Amanda) are set in the `techs` list in `index.html`. Time off and "no longer working" in the owner view reset on reload until a database is connected.
 - The owner view starts empty. Bookings only appear when someone submits the booking form, and they reset when the page reloads.
 - The booking and job application forms only show a preview message. Connecting them to a real service is still to do.
 - The booking month list is fixed to 2027 (search `new Date(2027`).

@@ -126,6 +126,21 @@ body.dev .screen{border-radius:16px;border:1px solid var(--silver);box-shadow:0 
 .mini:hover{border-color:var(--graphite)}
 .actions{display:flex;gap:6px}
 .empty{font-size:13px;color:var(--steel);padding:12px 0}
+.tech{border:1px solid var(--silver);border-radius:18px;padding:16px 18px;margin-bottom:12px}
+.tech.gone{background:var(--mist)}
+.tech .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tech .top b{font-size:15px}
+.tech .top .sp{flex:1}
+.tech .tag.Working{background:#e6f2ec;color:var(--ok)}
+.tech .tag.Off{background:#f7eddc;color:var(--warn)}
+.tech .tag.Left{background:#f3e3e3;color:var(--bad)}
+.tech .meta{font-size:12.5px;color:var(--steel);margin-top:6px}
+.tech .ranges{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tech .rng{display:inline-flex;align-items:center;gap:8px;background:var(--mist);border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 12px;font-size:12.5px}
+.tech .rng button{width:20px;height:20px;border-radius:50%;border:1px solid var(--silver);line-height:1;font-size:13px}
+.tech .add{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:12px}
+.tech .add label{display:grid;gap:3px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--steel);font-weight:700}
+.tech .add input{height:36px;border:1px solid var(--silver);border-radius:10px;padding:0 10px;font-size:13px;background:var(--paper)}
 
 .cal{border:1px solid var(--silver);border-radius:16px;overflow:hidden}
 .calhead{display:grid;grid-template-columns:56px repeat(7,1fr);background:var(--mist);border-bottom:1px solid var(--line)}
@@ -275,7 +290,7 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
           <div class="sum" id="wsum"></div>
           <div class="field"><label for="wnm">Full name</label><input id="wnm" autocomplete="name"></div>
           <div class="field"><label for="wph">Phone</label><input id="wph" inputmode="tel" autocomplete="tel"></div>
-          <div class="field"><label for="wpro">Professional</label><select id="wpro"><option>Any professional</option><option>Professional A</option><option>Professional B</option></select></div>
+          <div class="field"><label for="wpro">Professional</label><select id="wpro"><option>Any professional</option></select></div>
           <div style="margin-top:16px"><button class="btn" id="wconfirm" style="width:100%">Request booking</button></div>
           <div class="note">Preview only. Nothing is charged. Requests appear in the Owner back end tab.</div>
           <div class="ok" id="wok" hidden></div>
@@ -376,6 +391,7 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
       <button class="on" data-adm="overview"><span class="l">Overview</span></button>
       <button data-adm="calendar"><span class="l">Calendar</span></button>
       <button data-adm="bookings"><span class="l">Bookings</span><span class="badge" id="pendBadge">0</span></button>
+      <button data-adm="techs"><span class="l">Technicians</span></button>
       <button data-adm="services"><span class="l">Services</span></button>
       <div class="me">Sample data for preview</div>
     </aside>
@@ -399,6 +415,11 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
       <section class="adm" id="a-bookings">
         <div class="head"><div><h2>All bookings</h2><p>Newest requests first.</p></div></div>
         <div class="panelbox"><table><thead><tr><th>Client</th><th>Services</th><th>When</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="btable"></tbody></table></div>
+      </section>
+
+      <section class="adm" id="a-techs">
+        <div class="head"><div><h2>Technicians</h2><p>Block a technician off for time off, or mark them as no longer working. Customers can't book them while blocked.</p></div></div>
+        <div id="techList"></div>
       </section>
 
       <section class="adm" id="a-services">
@@ -447,6 +468,12 @@ const money=n=>"$"+n;
 /* ---- bookings: start empty, new requests are added by the booking form ---- */
 let nextId=100;
 const bookings=[];
+/* ---- technicians: block off for time off, or mark as no longer working ---- */
+const techs=["Jennifer","Vincent","Dy","Lisa","Ann","Amanda"].map((n,i)=>({id:i+1,n,left:false,off:[]}));
+const techOff=(t,date)=>t.off.some(r=>date>=r.from&&date<=r.to);
+const techAvail=(t,date)=>!t.left&&!techOff(t,date);
+const techBusy=(t,date,m,len)=>bookings.some(b=>b.pro===t.n&&b.date===date&&b.status!=="Cancelled"&&b.start<m+len&&m<b.start+b.dur);
+const parseDay=v=>{const [y,m,d]=v.split("-").map(Number);return new Date(y,m-1,d).getTime()};
 const bSvc=b=>b.ids.map(i=>svc(i).n).join(", ");
 const bTot=b=>b.ids.reduce((a,i)=>a+svc(i).p,0);
 
@@ -500,10 +527,19 @@ document.getElementById("wmonth").addEventListener("change",e=>{
   w.date=Math.max(BOOKMIN,new Date(first.getFullYear(),first.getMonth(),1).getTime());
   w.time=null;wDates();wSum();
 });
+function wPro(){
+  const sel=$("#wpro"),cur=sel.value;
+  sel.innerHTML="<option>Any professional</option>"+techs.filter(t=>!t.left).map(t=>{const ok=techAvail(t,w.date);return `<option value="${t.n}" ${ok?"":"disabled"}>${t.n}${ok?"":" (not working that day)"}</option>`}).join("");
+  const keep=[...sel.options].find(o=>o.value===cur&&!o.disabled);
+  sel.value=keep?cur:"Any professional";
+}
 function wTimes(){
+  wPro();
+  const pro=$("#wpro").value,len=Math.max(30,wMins()||0);
+  const pool=techs.filter(t=>techAvail(t,w.date)&&(pro==="Any professional"||t.n===pro));
     const busy=bookings.filter(b=>b.date===w.date&&b.status!=="Cancelled").map(b=>b.start);
   const out=[];const [h0,h1]=hrs(w.date);for(let m=h0;m<h1;m+=30)out.push(m);
-  $("#wtimes").innerHTML=out.map((m,i)=>{const nowMin=new Date().getHours()*60+new Date().getMinutes();const taken=busy.includes(m)||(w.date===TODAY&&m<=nowMin);
+  $("#wtimes").innerHTML=out.map((m,i)=>{const nowMin=new Date().getHours()*60+new Date().getMinutes();const taken=!pool.some(t=>!techBusy(t,w.date,m,len))||(w.date===TODAY&&m<=nowMin);
     return `<button class="time ${w.time===m?"on":""}" data-wt="${m}" ${taken?"disabled":""}>${fmtT(m)}</button>`}).join("");
 }
 document.addEventListener("click",e=>{
@@ -514,10 +550,17 @@ document.addEventListener("click",e=>{
   if(t=e.target.closest("[data-wt]")){w.time=+t.dataset.wt;wTimes();wSum();return}
   if(t=e.target.closest("[data-jump]")){const el=document.getElementById(t.dataset.jump);if(el)$("#siteScroll").scrollTo({top:el.offsetTop-70,behavior:"smooth"});return}
 });
+function assignTech(){
+  const pro=$("#wpro").value,len=Math.max(30,wMins()||0);
+  if(pro!=="Any professional")return pro;
+  const t=techs.find(t=>techAvail(t,w.date)&&!techBusy(t,w.date,w.time,len));
+  return t?t.n:"Any professional";
+}
+$("#wpro").addEventListener("change",()=>{w.time=null;wTimes();wSum()});
 $("#wconfirm").onclick=()=>{
   if(!w.cart.size||w.time==null)return;
   const name=$("#wnm").value.trim()||"New client";
-  bookings.push({id:nextId++,name,ids:[...w.cart],date:w.date,start:w.time,dur:wMins(),pro:$("#wpro").value==="Any professional"?"Professional A":$("#wpro").value,status:"Pending",phone:$("#wph").value.trim()});
+  bookings.push({id:nextId++,name,ids:[...w.cart],date:w.date,start:w.time,dur:wMins(),pro:assignTech(),status:"Pending",phone:$("#wph").value.trim()});
   const ok=$("#wok");ok.hidden=false;
   ok.textContent="Thanks, "+name+". We received your request for "+fmtD(w.date)+" at "+fmtT(w.time)+". Open the Owner back end tab to see it arrive as a pending booking.";
   w.cart.clear();w.time=null;wGrid();wSum();wTimes();
@@ -543,7 +586,34 @@ function bookingRow(b,showDate){
     :b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:"";
   return `<div class="item"><div class="time-col">${showDate?fmtD(b.date).replace(/^\w+, /,""):fmtT(b.start)}</div><div class="who"><b>${b.name}</b><span>${bSvc(b)}${showDate?" · "+fmtT(b.start):""}</span></div><span class="tag ${b.status}">${b.status}</span><div class="actions">${acts}</div></div>`;
 }
+function fmtRange(r){return r.from===r.to?fmtD(r.from):fmtD(r.from)+" to "+fmtD(r.to)}
+function renderTechs(){
+  $("#techList").innerHTML=techs.map(t=>{
+    const upcoming=bookings.filter(b=>b.pro===t.n&&b.date>=TODAY&&b.status!=="Cancelled").length;
+    const offNow=techOff(t,TODAY);
+    const st=t.left?["Left","No longer working"]:offNow?["Off","Off today"]:["Working","Working"];
+    const ranges=t.off.map((r,i)=>`<span class="rng">${fmtRange(r)}<button data-tact="del" data-tid="${t.id}" data-i="${i}" aria-label="Remove time off">×</button></span>`).join("");
+    const add=t.left?"":`<div class="add"><label>From<input type="date" id="tf-${t.id}" min="${new Date(TODAY).toISOString().slice(0,10)}"></label><label>To<input type="date" id="tt-${t.id}"></label><button class="mini" data-tact="add" data-tid="${t.id}">Block off</button></div>`;
+    return `<div class="tech ${t.left?"gone":""}"><div class="top"><b>${t.n}</b><span class="tag ${st[0]}">${st[1]}</span><span class="sp"></span><button class="mini" data-tact="${t.left?"return":"left"}" data-tid="${t.id}">${t.left?"Add back":"No longer working"}</button></div>
+      <div class="meta">${upcoming} upcoming booking${upcoming===1?"":"s"}${upcoming&&(t.left||t.off.length)?" · check these and reschedule if needed":""}</div>
+      ${ranges?`<div class="ranges">${ranges}</div>`:""}${add}</div>`}).join("");
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-tact]");if(!b)return;
+  const t=techs.find(x=>x.id===+b.dataset.tid),a=b.dataset.tact;
+  if(a==="left"){if(!confirm(t.n+" will no longer be bookable. Continue?"))return;t.left=true}
+  else if(a==="return")t.left=false;
+  else if(a==="del")t.off.splice(+b.dataset.i,1);
+  else if(a==="add"){
+    const f=$("#tf-"+t.id).value,u=$("#tt-"+t.id).value||f;
+    if(!f)return;
+    const from=parseDay(f),to=parseDay(u);
+    t.off.push({from:Math.min(from,to),to:Math.max(from,to)});
+  }
+  renderTechs();wTimes();
+});
 function renderAdmin(){
+  renderTechs();
   const live=bookings.filter(b=>b.status!=="Cancelled");
   const today=live.filter(b=>b.date===TODAY).sort((a,b)=>a.start-b.start);
   const pend=bookings.filter(b=>b.status==="Pending").sort((a,b)=>a.date-b.date||a.start-b.start);
