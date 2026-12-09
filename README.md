@@ -5,6 +5,7 @@ A single-page preview of the client website, with an owner view tab, a booking p
 Live preview: https://avdyle.github.io/elite-nail-spa-site/
 
 ## Files
+- `phone.html` shows the site inside an iPhone frame, with the Dynamic Island area simulated. Live: https://avdyle.github.io/elite-nail-spa-site/phone.html (locally, open `phone.html` next to `index.html`). On a real phone it skips the frame.
 - `index.html` is the whole site: styles, markup and scripts in one file.
 - `photos/hero.jpg` is the photo behind the headline.
 - `photos/instagram/ig-01.jpg` to `ig-12.jpg` are the gallery photos, in slide order. To add or remove one, change the number in the loop that builds `srcs` in the gallery script (search `photos/instagram/ig-`).
