@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Elite Nail &amp; Spa Annapolis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -232,6 +232,43 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 .cal2 .day.on{background:var(--graphite);color:#fff;border-color:var(--graphite)}
 .cal2 .day[disabled]{opacity:.3;cursor:not-allowed;border-color:transparent}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- phones ---- */
+html,body{height:100%}
+@supports (height:100dvh){body{height:100dvh}}
+.site{-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+@media (max-width:700px){
+  body{-webkit-text-size-adjust:100%}
+  .nav{padding:12px 16px}
+  .logo{font-size:15px;letter-spacing:.15em}
+  .logo small{font-size:9px;letter-spacing:.3em}
+  .nav nav a.btn{display:inline-flex;padding:10px 18px;font-size:13px}
+  .hero{margin:14px 14px 0;padding:34px 22px 24px;grid-template-columns:minmax(0,1fr);gap:8px;border-radius:22px}
+  .hero h1{font-size:38px;margin:10px 0 12px}
+  .hero p{font-size:15px;margin-bottom:20px;max-width:none}
+  .hero .panel{width:100%;margin-top:14px;justify-self:stretch}
+  .hero .leaf{width:110px;height:110px}
+  .sec{padding:44px 18px 0}
+  .sec h2{font-size:28px}
+  .sec .sub{margin-bottom:18px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .cats{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 16px;padding:0 18px 4px;scrollbar-width:none}
+  .cats::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  .bookwrap,.two-col{grid-template-columns:minmax(0,1fr);gap:16px}
+  .card{padding:18px;border-radius:18px}
+  .times{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .slider{margin:0 -18px}
+  .shot{flex-basis:clamp(200px,64vw,300px)}
+  .rate{padding:22px}
+  .rate .big{font-size:52px}
+  .rev blockquote{font-size:17px}
+  .panelbox2{padding:18px}
+  .field input,.field select,.field textarea{font-size:16px}
+  .btn{min-height:44px}
+  .pill{padding:9px 16px}
+  .sfoot{margin-top:44px;padding:22px 18px calc(22px + env(safe-area-inset-bottom));flex-direction:column;gap:6px}
+}
 </style>
 </head>
 <body>
