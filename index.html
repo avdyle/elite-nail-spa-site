@@ -195,6 +195,7 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 .cats5{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px}
 .cats5 span{font-size:11.5px;font-weight:600;border:1px solid var(--silver);border-radius:999px;padding:5px 11px;background:#fff}
 .revs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#rdots{display:none}
 .rev{border:1px solid var(--silver);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
 .rev blockquote{font-family:var(--display);font-weight:300;font-size:19px;line-height:1.35;flex:1}
 .rev figcaption{font-size:12px;color:var(--steel)}
@@ -206,9 +207,12 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 .field textarea{border:1px solid var(--silver);border-radius:12px;padding:12px 14px;font:inherit;font-size:14px;width:100%;resize:vertical}
 .field input[type=file]{height:auto;padding:10px 14px}
 @media (max-width:1000px){.two-col{grid-template-columns:1fr}
-  .revs{display:flex;grid-template-columns:none;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 calc(-1*var(--pr)) 0 calc(-1*var(--pl));padding:2px var(--pr) 10px var(--pl);scroll-padding:0 var(--pl)}
+  .revs{display:flex;grid-template-columns:none;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 calc(-1*var(--pr)) 0 calc(-1*var(--pl));padding:2px 0 10px}
   .revs::-webkit-scrollbar{display:none}
-  .revs .rev{flex:0 0 min(82%,360px);scroll-snap-align:start}
+  .revs::before,.revs::after{content:"";flex:0 0 calc((100% - min(80%,340px))/2 - 14px)}
+  .revs .rev{flex:0 0 min(80%,340px);scroll-snap-align:center}
+  #rdots{display:flex}
+}
 }
 
 .hero .leaf{position:absolute;right:-4px;top:-4px;width:170px;height:170px;pointer-events:none;z-index:0}
@@ -400,6 +404,7 @@ html,body{height:100%}
         <figure class="rev"><div class="stars">★★★★★</div><blockquote>“I decided to try Elite nails a few months ago and have walked away happy every time!”</blockquote><figcaption>Debbie M. · June 2025</figcaption></figure>
         <figure class="rev"><div class="stars">★★★★★</div><blockquote>“The atmosphere is friendly and inviting. The staff are fabulous.”</blockquote><figcaption>Chris B. · June 2025</figcaption></figure>
       </div>
+      <div class="dots" id="rdots"></div>
     </div>
 
     <div class="sec" data-home id="visit">
@@ -799,6 +804,23 @@ wCats();wGrid();wDates();wSum();renderAdmin();
     const o=document.getElementById("jok");o.hidden=false;
     o.textContent="Thanks, "+n+". This is a preview, so your application was not sent. To apply now, call 410-571-8511.";
   });
+})();
+/* ---- reviews: centered swipe row that opens on the middle review, with bars underneath ---- */
+(function(){
+  const row=document.querySelector(".revs"),bars=document.getElementById("rdots");
+  if(!row||!bars)return;
+  const cards=[...row.querySelectorAll(".rev")],mid=Math.floor(cards.length/2);
+  const mq=window.matchMedia("(max-width:1000px)");
+  const left=i=>cards[i].offsetLeft-(row.clientWidth-cards[i].offsetWidth)/2;
+  const go=(i,smooth)=>row.scrollTo({left:left(i),behavior:smooth?"smooth":"auto"});
+  bars.innerHTML=cards.map((_,i)=>`<button aria-label="Show review ${i+1}"></button>`).join("");
+  const btns=[...bars.children];
+  btns.forEach((b,i)=>b.onclick=()=>go(i,true));
+  const mark=()=>{const c=row.scrollLeft+row.clientWidth/2;let best=0,bd=1e9;cards.forEach((el,i)=>{const d=Math.abs(el.offsetLeft+el.offsetWidth/2-c);if(d<bd){bd=d;best=i}});btns.forEach((b,i)=>b.classList.toggle("on",i===best))};
+  row.addEventListener("scroll",mark,{passive:true});
+  let lastW=0;
+  new ResizeObserver(()=>{const w=row.clientWidth;if(w&&w!==lastW&&mq.matches){go(mid,false);mark()}lastW=w}).observe(row);
+  if(mq.matches){go(mid,false);mark()}
 })();
 </script>
 </body>
