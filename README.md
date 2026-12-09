@@ -19,5 +19,5 @@ Live preview: https://avdyle.github.io/elite-nail-spa-site/
 - The owner view starts empty. Bookings only appear when someone submits the booking form, and they reset when the page reloads.
 - The booking and job application forms only show a preview message. Connecting them to a real service is still to do.
 - The booking month list is fixed to 2027 (search `new Date(2027`).
-- Overview, FAQs and review excerpts came from a Nearie listing. Confirm them with the owner before launch.
+- Overview and review excerpts came from a Nearie listing. Confirm them with the owner before launch.
 - The owner back end is hidden from visitors. Open the site with `#owner` on the end of the address to see it.
