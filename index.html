@@ -245,6 +245,16 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 .cal2 .day[disabled]{opacity:.3;cursor:not-allowed;border-color:transparent}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* compact rating box above the reviews */
+#reviews .rate{display:flex;align-items:center;justify-content:center;gap:10px 22px;flex-wrap:wrap;padding:12px 18px;border-radius:16px;margin-bottom:14px}
+#reviews .rate .score{display:flex;align-items:center;gap:12px}
+#reviews .rate .big{font-size:38px;line-height:1}
+#reviews .rate .who{display:grid;gap:2px;text-align:left}
+#reviews .rate .who small{font-size:12px;color:var(--steel)}
+#reviews .rate .stars{font-size:14px}
+#reviews .rate .cats5{margin-top:0}
+#reviews .rate .cats5 span{font-size:11px;padding:3px 9px}
+
 /* ---- phones ---- */
 html,body{height:100%}
 @supports (height:100dvh){body{height:100dvh}}
@@ -281,6 +291,9 @@ html,body{height:100%}
   .btn{min-height:44px}
   .pill{padding:9px 16px}
   .sfoot{margin-top:44px;padding:22px var(--pr) calc(22px + var(--sab)) var(--pl);flex-direction:column;gap:6px}
+  #reviews .rate{padding:12px 12px}
+  #reviews .rate .cats5{gap:5px}
+  #reviews .rate .cats5 span{font-size:10.5px;padding:3px 7px;white-space:nowrap}
   .hero{text-align:center;justify-items:center}
   .hero h1,.hero p{margin-left:auto;margin-right:auto}
   .hero .panel{text-align:center}
@@ -367,24 +380,20 @@ html,body{height:100%}
     </div>
 
     <div class="sec" data-home id="about">
-      <div class="two-col">
-        <div>
+      <div>
           <h2>About us</h2>
           <p class="body">At Elite Nail &amp; Spa, we have proudly served the Annapolis community since 2012 from our location at 167-K Jennifer Road. As a family-owned salon, our mission has always been to create a welcoming space where clients feel valued, relaxed and pampered.</p>
           <p class="body">Cleanliness and comfort are at the heart of everything we do. Our tools are thoroughly sanitized, and our spa offers a peaceful escape from the rush of daily life. Over the years, we have grown into a close-knit team that takes pride in precise nail care and sincere service.</p>
           <p class="body">Many of our clients come in for the nails but return for the people. We are honored by the trust and loyalty of those who have been with us since the beginning.</p>
-        </div>
-        <div class="rate">
-          <div class="big">5.0</div>
-          <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
-          <div class="sub" style="margin:4px 0 0">5 reviews on Nearie</div>
-          <div class="cats5"><span>Service 5.0</span><span>Value 5.0</span><span>Location 5.0</span><span>Cleanliness 5.0</span></div>
-        </div>
       </div>
     </div>
 
     <div class="sec" data-home id="reviews">
-      <h2 style="margin-bottom:22px">What clients say</h2>
+      <h2 style="margin-bottom:14px">What clients say</h2>
+      <div class="rate">
+        <div class="score"><span class="big">5.0</span><span class="who"><span class="stars" aria-label="5 out of 5 stars">★★★★★</span><small>5 reviews on Nearie</small></span></div>
+        <div class="cats5"><span>Service 5.0</span><span>Value 5.0</span><span>Location 5.0</span><span>Cleanliness 5.0</span></div>
+      </div>
       <div class="revs">
         <figure class="rev"><div class="stars">★★★★★</div><blockquote>“Always excellent work, and great customer service.”</blockquote><figcaption>Beverley · April 2026</figcaption></figure>
         <figure class="rev"><div class="stars">★★★★★</div><blockquote>“Steady hand, no ripples, just perfection.”</blockquote><figcaption>Michelle E. · August 2025</figcaption></figure>
