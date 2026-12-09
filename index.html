@@ -63,7 +63,7 @@ body.dev .screen{border-radius:16px;border:1px solid var(--silver);box-shadow:0 
 .sec{padding:64px var(--pr) 0 var(--pl)}
 .sec h2{font-family:var(--display);font-weight:300;font-size:36px;margin-bottom:6px}
 .sec .sub{color:var(--steel);font-size:14px;margin-bottom:26px}
-.cats{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.cats{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;justify-content:center}
 .chip{font-size:12.5px;font-weight:600;border:1px solid var(--silver);border-radius:999px;padding:8px 16px}
 .chip.on{background:var(--graphite);color:#fff;border-color:var(--graphite)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -248,18 +248,13 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 .cal2 .day[disabled]{opacity:.3;cursor:not-allowed;border-color:transparent}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* gallery heading: golden wisps run from each screen edge to the word */
+/* section headings (Services, Gallery): golden wisps run from each screen edge to the word */
 .gh{display:flex;align-items:center;gap:14px;margin:0 calc(-1*var(--pr)) 4px calc(-1*var(--pl))}
 .gh h2{flex:none;margin:0}
 .gh h2::after{display:none}
 .gh .gw{flex:1;min-width:0;height:46px;overflow:visible;filter:drop-shadow(0 0 3px rgba(194,161,92,.35))}
 .gh .gw.r{transform:scaleX(-1)}
-#gallery .sub{text-align:center}
-
-/* golden flowing divider between the hero and the services */
-#services{padding-top:0}
-.flow{height:76px;margin:6px calc(-1*var(--pr)) 4px calc(-1*var(--pl));background:radial-gradient(ellipse 55% 60% at 50% 55%,rgba(194,161,92,.12),rgba(194,161,92,0) 70%);pointer-events:none}
-.flow svg{display:block;width:100%;height:100%;overflow:visible}
+.gh+.sub{text-align:center}
 
 /* compact rating box above the reviews */
 #reviews .rate{display:flex;align-items:center;justify-content:center;gap:10px 22px;flex-wrap:wrap;padding:12px 18px;border-radius:16px;margin-bottom:14px}
@@ -358,28 +353,7 @@ html,body{height:100%}
     </div>
 
     <div class="sec" data-home id="services">
-      <div class="flow" aria-hidden="true">
-        <svg viewBox="0 0 800 90" preserveAspectRatio="none" focusable="false">
-          <defs>
-            <linearGradient id="fg" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0" stop-color="#c2a15c" stop-opacity="0"/>
-              <stop offset=".22" stop-color="#d9c08a" stop-opacity=".75"/>
-              <stop offset=".5" stop-color="#c2a15c" stop-opacity="1"/>
-              <stop offset=".78" stop-color="#d9c08a" stop-opacity=".75"/>
-              <stop offset="1" stop-color="#c2a15c" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <g fill="none" stroke="url(#fg)" stroke-linecap="round" vector-effect="non-scaling-stroke">
-            <path d="M0 46 C90 14 190 78 310 46 S520 12 640 46 S760 70 800 40" stroke-width="1" vector-effect="non-scaling-stroke"/>
-            <path d="M0 52 C120 80 230 16 360 50 S560 84 680 44 S770 22 800 50" stroke-width=".8" opacity=".8" vector-effect="non-scaling-stroke"/>
-            <path d="M120 44 C220 24 300 60 400 44 S560 30 690 48" stroke-width=".6" opacity=".7" vector-effect="non-scaling-stroke"/>
-            <path d="M356 46 C372 14 424 14 430 40 C436 66 392 70 388 48 C385 32 410 28 414 42" stroke-width=".9" vector-effect="non-scaling-stroke"/>
-            <path d="M440 44 C470 62 500 30 530 46 C556 60 580 40 610 50" stroke-width=".6" opacity=".7" vector-effect="non-scaling-stroke"/>
-          </g>
-          <g fill="#d9c08a"><circle cx="402" cy="20" r="1.3" opacity=".8"/><circle cx="250" cy="34" r="1" opacity=".55"/><circle cx="560" cy="62" r="1" opacity=".55"/><circle cx="470" cy="22" r="1.1" opacity=".6"/></g>
-        </svg>
-      </div>
-      <h2>Services</h2><p class="sub">Select one or more, then book below.</p>
+      <div class="gh"><svg class="gw l" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="gwSL" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#c2a15c" stop-opacity=".25"/><stop offset=".45" stop-color="#d9c08a" stop-opacity=".85"/><stop offset="1" stop-color="#c2a15c" stop-opacity="1"/></linearGradient></defs><g fill="none" stroke="url(#gwSL)" stroke-linecap="round"><path d="M0 24 C42 8 84 40 134 24 S226 10 300 22" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M0 21 C52 38 92 6 152 24 S244 34 300 24" stroke-width="1.4" opacity=".8" vector-effect="non-scaling-stroke"/><path d="M96 24 C150 12 200 30 250 22" stroke-width="1" opacity=".7" vector-effect="non-scaling-stroke"/><path d="M252 22 C262 4 292 6 294 22 C296 38 268 40 266 26 C265 17 280 14 283 22" stroke-width="1.6" vector-effect="non-scaling-stroke"/></g><g fill="#d9c08a"><circle cx="60" cy="14" r="1.4" opacity=".7"/><circle cx="196" cy="34" r="1.2" opacity=".6"/></g></svg><h2>Services</h2><svg class="gw r" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="gwSR" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#c2a15c" stop-opacity=".25"/><stop offset=".45" stop-color="#d9c08a" stop-opacity=".85"/><stop offset="1" stop-color="#c2a15c" stop-opacity="1"/></linearGradient></defs><g fill="none" stroke="url(#gwSR)" stroke-linecap="round"><path d="M0 24 C42 8 84 40 134 24 S226 10 300 22" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M0 21 C52 38 92 6 152 24 S244 34 300 24" stroke-width="1.4" opacity=".8" vector-effect="non-scaling-stroke"/><path d="M96 24 C150 12 200 30 250 22" stroke-width="1" opacity=".7" vector-effect="non-scaling-stroke"/><path d="M252 22 C262 4 292 6 294 22 C296 38 268 40 266 26 C265 17 280 14 283 22" stroke-width="1.6" vector-effect="non-scaling-stroke"/></g><g fill="#d9c08a"><circle cx="60" cy="14" r="1.4" opacity=".7"/><circle cx="196" cy="34" r="1.2" opacity=".6"/></g></svg></div><p class="sub">Select one or more, then book below.</p>
       <div class="cats" id="wcats"></div>
       <div class="grid" id="wgrid"></div>
     </div>
