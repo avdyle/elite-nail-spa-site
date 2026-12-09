@@ -290,7 +290,7 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
           <div class="sum" id="wsum"></div>
           <div class="field"><label for="wnm">Full name</label><input id="wnm" autocomplete="name"></div>
           <div class="field"><label for="wph">Phone</label><input id="wph" inputmode="tel" autocomplete="tel"></div>
-          <div class="field"><label for="wpro">Professional</label><select id="wpro"><option>Any professional</option></select></div>
+          <div class="field"><label for="wpro">Professional</label><select id="wpro"></select></div>
           <div style="margin-top:16px"><button class="btn" id="wconfirm" style="width:100%">Request booking</button></div>
           <div class="note">Preview only. Nothing is charged. Requests appear in the Owner back end tab.</div>
           <div class="ok" id="wok" hidden></div>
@@ -529,14 +529,14 @@ document.getElementById("wmonth").addEventListener("change",e=>{
 });
 function wPro(){
   const sel=$("#wpro"),cur=sel.value;
-  sel.innerHTML="<option>Any professional</option>"+techs.filter(t=>!t.left).map(t=>{const ok=techAvail(t,w.date);return `<option value="${t.n}" ${ok?"":"disabled"}>${t.n}${ok?"":" (not working that day)"}</option>`}).join("");
-  const keep=[...sel.options].find(o=>o.value===cur&&!o.disabled);
-  sel.value=keep?cur:"Any professional";
+  sel.innerHTML=techs.filter(t=>!t.left).map(t=>{const ok=techAvail(t,w.date);return `<option value="${t.n}" ${ok?"":"disabled"}>${t.n}${ok?"":" (not working that day)"}</option>`}).join("");
+  const opts=[...sel.options],pick=opts.find(o=>o.value===cur&&!o.disabled)||opts.find(o=>!o.disabled);
+  if(pick)sel.value=pick.value;else sel.selectedIndex=-1;
 }
 function wTimes(){
   wPro();
   const pro=$("#wpro").value,len=Math.max(30,wMins()||0);
-  const pool=techs.filter(t=>techAvail(t,w.date)&&(pro==="Any professional"||t.n===pro));
+  const pool=techs.filter(t=>techAvail(t,w.date)&&t.n===pro);
     const busy=bookings.filter(b=>b.date===w.date&&b.status!=="Cancelled").map(b=>b.start);
   const out=[];const [h0,h1]=hrs(w.date);for(let m=h0;m<h1;m+=30)out.push(m);
   $("#wtimes").innerHTML=out.map((m,i)=>{const nowMin=new Date().getHours()*60+new Date().getMinutes();const taken=!pool.some(t=>!techBusy(t,w.date,m,len))||(w.date===TODAY&&m<=nowMin);
@@ -551,10 +551,7 @@ document.addEventListener("click",e=>{
   if(t=e.target.closest("[data-jump]")){const el=document.getElementById(t.dataset.jump);if(el)$("#siteScroll").scrollTo({top:el.offsetTop-70,behavior:"smooth"});return}
 });
 function assignTech(){
-  const pro=$("#wpro").value,len=Math.max(30,wMins()||0);
-  if(pro!=="Any professional")return pro;
-  const t=techs.find(t=>techAvail(t,w.date)&&!techBusy(t,w.date,w.time,len));
-  return t?t.n:"Any professional";
+  return $("#wpro").value;
 }
 $("#wpro").addEventListener("change",()=>{w.time=null;wTimes();wSum()});
 $("#wconfirm").onclick=()=>{
