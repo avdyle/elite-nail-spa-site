@@ -248,6 +248,14 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 .cal2 .day[disabled]{opacity:.3;cursor:not-allowed;border-color:transparent}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* gallery heading: golden wisps run from each screen edge to the word */
+.gh{display:flex;align-items:center;gap:14px;margin:0 calc(-1*var(--pr)) 4px calc(-1*var(--pl))}
+.gh h2{flex:none;margin:0}
+.gh h2::after{display:none}
+.gh .gw{flex:1;min-width:0;height:46px;overflow:visible;filter:drop-shadow(0 0 3px rgba(194,161,92,.35))}
+.gh .gw.r{transform:scaleX(-1)}
+#gallery .sub{text-align:center}
+
 /* golden flowing divider between the hero and the services */
 #services{padding-top:0}
 .flow{height:76px;margin:6px calc(-1*var(--pr)) 4px calc(-1*var(--pl));background:radial-gradient(ellipse 55% 60% at 50% 55%,rgba(194,161,92,.12),rgba(194,161,92,0) 70%);pointer-events:none}
@@ -399,7 +407,7 @@ html,body{height:100%}
     </div>
 
     <div class="sec" data-home id="gallery">
-      <h2>Gallery</h2><p class="sub">A look at our space and our work.</p>
+      <div class="gh"><svg class="gw l" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="gwL" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#c2a15c" stop-opacity=".25"/><stop offset=".45" stop-color="#d9c08a" stop-opacity=".85"/><stop offset="1" stop-color="#c2a15c" stop-opacity="1"/></linearGradient></defs><g fill="none" stroke="url(#gwL)" stroke-linecap="round"><path d="M0 24 C42 8 84 40 134 24 S226 10 300 22" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M0 21 C52 38 92 6 152 24 S244 34 300 24" stroke-width="1.4" opacity=".8" vector-effect="non-scaling-stroke"/><path d="M96 24 C150 12 200 30 250 22" stroke-width="1" opacity=".7" vector-effect="non-scaling-stroke"/><path d="M252 22 C262 4 292 6 294 22 C296 38 268 40 266 26 C265 17 280 14 283 22" stroke-width="1.6" vector-effect="non-scaling-stroke"/></g><g fill="#d9c08a"><circle cx="60" cy="14" r="1.4" opacity=".7"/><circle cx="196" cy="34" r="1.2" opacity=".6"/></g></svg><h2>Gallery</h2><svg class="gw r" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="gwR" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#c2a15c" stop-opacity=".25"/><stop offset=".45" stop-color="#d9c08a" stop-opacity=".85"/><stop offset="1" stop-color="#c2a15c" stop-opacity="1"/></linearGradient></defs><g fill="none" stroke="url(#gwR)" stroke-linecap="round"><path d="M0 24 C42 8 84 40 134 24 S226 10 300 22" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M0 21 C52 38 92 6 152 24 S244 34 300 24" stroke-width="1.4" opacity=".8" vector-effect="non-scaling-stroke"/><path d="M96 24 C150 12 200 30 250 22" stroke-width="1" opacity=".7" vector-effect="non-scaling-stroke"/><path d="M252 22 C262 4 292 6 294 22 C296 38 268 40 266 26 C265 17 280 14 283 22" stroke-width="1.6" vector-effect="non-scaling-stroke"/></g><g fill="#d9c08a"><circle cx="60" cy="14" r="1.4" opacity=".7"/><circle cx="196" cy="34" r="1.2" opacity=".6"/></g></svg></div><p class="sub">A look at our space and our work.</p>
       <div class="slider">
         <div class="track noscroll" id="gal" tabindex="0" role="region" aria-label="Photo gallery, swipe sideways"></div>
       </div>
