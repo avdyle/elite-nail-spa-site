@@ -248,12 +248,6 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 .cal2 .day[disabled]{opacity:.3;cursor:not-allowed;border-color:transparent}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* golden wisps on both sides of the gallery */
-#gallery{position:relative}
-.wisp{position:absolute;top:104px;bottom:34px;width:clamp(46px,11vw,100px);pointer-events:none;z-index:2;filter:drop-shadow(0 0 3px rgba(194,161,92,.4))}
-.wisp.l{left:0}
-.wisp.r{right:0;transform:scaleX(-1)}
-
 /* golden flowing divider between the hero and the services */
 #services{padding-top:0}
 .flow{height:76px;margin:6px calc(-1*var(--pr)) 4px calc(-1*var(--pl));background:radial-gradient(ellipse 55% 60% at 50% 55%,rgba(194,161,92,.12),rgba(194,161,92,0) 70%);pointer-events:none}
@@ -405,26 +399,6 @@ html,body{height:100%}
     </div>
 
     <div class="sec" data-home id="gallery">
-      <svg class="wisp l" viewBox="0 0 60 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <defs><linearGradient id="wgL" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c2a15c" stop-opacity="0"/><stop offset=".2" stop-color="#d9c08a" stop-opacity=".85"/><stop offset=".5" stop-color="#c2a15c" stop-opacity="1"/><stop offset=".8" stop-color="#d9c08a" stop-opacity=".85"/><stop offset="1" stop-color="#c2a15c" stop-opacity="0"/></linearGradient></defs>
-        <g fill="none" stroke="url(#wgL)" stroke-linecap="round" stroke-width="2.2">
-          <path d="M10 0 C52 62 -10 122 30 200 S52 332 14 400" vector-effect="non-scaling-stroke"/>
-          <path d="M26 8 C-6 82 48 150 18 222 S0 340 38 396" stroke-width="1.4" opacity=".85" vector-effect="non-scaling-stroke"/>
-          <path d="M30 188 C46 160 62 190 48 208 C38 220 22 206 32 196" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-          <path d="M6 250 C26 270 40 236 56 262" stroke-width="1.2" opacity=".7" vector-effect="non-scaling-stroke"/>
-        </g>
-        <g fill="#d9c08a"><circle cx="40" cy="120" r="1.6" opacity=".8"/><circle cx="14" cy="300" r="1.4" opacity=".65"/><circle cx="46" cy="352" r="1.2" opacity=".6"/></g>
-      </svg>
-      <svg class="wisp r" viewBox="0 0 60 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <defs><linearGradient id="wgR" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c2a15c" stop-opacity="0"/><stop offset=".2" stop-color="#d9c08a" stop-opacity=".85"/><stop offset=".5" stop-color="#c2a15c" stop-opacity="1"/><stop offset=".8" stop-color="#d9c08a" stop-opacity=".85"/><stop offset="1" stop-color="#c2a15c" stop-opacity="0"/></linearGradient></defs>
-        <g fill="none" stroke="url(#wgR)" stroke-linecap="round" stroke-width="2.2">
-          <path d="M10 0 C52 62 -10 122 30 200 S52 332 14 400" vector-effect="non-scaling-stroke"/>
-          <path d="M26 8 C-6 82 48 150 18 222 S0 340 38 396" stroke-width="1.4" opacity=".85" vector-effect="non-scaling-stroke"/>
-          <path d="M30 188 C46 160 62 190 48 208 C38 220 22 206 32 196" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-          <path d="M6 250 C26 270 40 236 56 262" stroke-width="1.2" opacity=".7" vector-effect="non-scaling-stroke"/>
-        </g>
-        <g fill="#d9c08a"><circle cx="40" cy="120" r="1.6" opacity=".8"/><circle cx="14" cy="300" r="1.4" opacity=".65"/><circle cx="46" cy="352" r="1.2" opacity=".6"/></g>
-      </svg>
       <h2>Gallery</h2><p class="sub">A look at our space and our work.</p>
       <div class="slider">
         <div class="track noscroll" id="gal" tabindex="0" role="region" aria-label="Photo gallery, swipe sideways"></div>
