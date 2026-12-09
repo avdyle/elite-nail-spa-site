@@ -282,8 +282,7 @@ html,body{height:100%}
   .sec h2{font-size:28px}
   .sec .sub{margin-bottom:18px}
   .grid{grid-template-columns:minmax(0,1fr)}
-  .cats{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(-1*var(--pr)) 16px calc(-1*var(--pl));padding:0 var(--pr) 4px var(--pl);scrollbar-width:none}
-  .cats::-webkit-scrollbar{display:none}
+  .cats{flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 16px;padding:0;overflow:visible}
   .chip{flex:none}
   .bookwrap,.two-col{grid-template-columns:minmax(0,1fr);gap:16px}
   .card{padding:18px;border-radius:18px}
