@@ -43,7 +43,7 @@ body.dev .screen{border-radius:16px;border:1px solid var(--silver);box-shadow:0 
 .url{flex:1;max-width:520px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:12px;color:var(--steel);text-align:center}
 
 /* website */
-.site{flex:1;min-height:0;overflow-y:auto}
+.site{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-x:none;max-width:100%}
 .nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:calc(18px + var(--sat)) var(--pr) 18px var(--pl);background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
 .logo{font-family:var(--display);font-weight:300;font-size:20px;letter-spacing:.2em;text-transform:uppercase;line-height:1.15}
 .logo small{display:block;font-family:var(--body);font-size:10px;letter-spacing:.36em;color:var(--steel);font-weight:600;margin-top:3px}
@@ -267,7 +267,7 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 #reviews .rate .cats5 span{font-size:11px;padding:3px 9px}
 
 /* ---- phones ---- */
-html,body{height:100%}
+html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 @supports (height:100dvh){body{height:100dvh}}
 .site{-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 @media (max-width:1000px){.nav nav a.btn{display:inline-flex}}
