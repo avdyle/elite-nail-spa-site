@@ -16,7 +16,7 @@ Live preview: https://avdyle.github.io/elite-nail-spa-site/
 3. Commit and push to `main`. GitHub Pages republishes in a minute or two. Add `?v=2` (change the number) to the address to skip a cached copy.
 
 ## Still placeholder or not real
-- Services and prices are placeholders, not the real menu.
+- Services and prices are the salon's real menu (Dec 2026). Appointment lengths are only known for pedicures; the rest (`d` in the `SERVICES` list) are estimates used to block out booking time.
 - Technicians (Jennifer, Vincent, Dy, Lisa, Ann, Amanda) are set in the `techs` list in `index.html`. Time off and "no longer working" in the owner view reset on reload until a database is connected.
 - The owner view starts empty. Bookings only appear when someone submits the booking form, and they reset when the page reloads.
 - The booking and job application forms only show a preview message. Connecting them to a real service is still to do.

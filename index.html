@@ -513,26 +513,97 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
 </div>
 
 <script>
+/* p = price, l = price label when it is not one flat price, d = minutes blocked when booking, m = show those minutes (only times on the salon menu) */
 const SERVICES=[
- {id:1,n:"Gel X",c:"Enhancements",p:70,d:60,t:"Soft gel tips in almond, round, stiletto, square or coffin."},
- {id:2,n:"Structured Gel Manicure",c:"Enhancements",p:55,d:60,t:"Gel overlay built for strength and a smooth surface."},
- {id:3,n:"Dip",c:"Enhancements",p:15,d:10,t:"Pigmented powders for a durable finish."},
- {id:4,n:"Gel Manicure",c:"Enhancements",p:40,d:35,t:"Trimming, shaping and buffing, finished in gel."},
- {id:5,n:"Russian Manicure",c:"Enhancements",p:65,d:60,t:"Detailed cuticle work with a precise finish."},
- {id:6,n:"Nail Art",c:"Enhancements",p:15,d:10,t:"Hand-done designs, priced by detail."},
- {id:7,n:"Spa Manicure",c:"Manicures",p:25,d:30,t:"A simple, relaxing manicure."},
- {id:8,n:"Signature Manicure",c:"Manicures",p:32,d:35,t:"Shaping, cuticle care, scrub and polish."},
- {id:9,n:"Deluxe Manicure",c:"Manicures",p:40,d:40,t:"Signature manicure with an extended massage."},
- {id:10,n:"Spa Pedicure",c:"Pedicures",p:40,d:35,t:"Soak, shape and polish."},
- {id:11,n:"Signature Pedicure",c:"Pedicures",p:52,d:45,t:"Spa pedicure with scrub and massage."},
- {id:12,n:"Deluxe Pedicure",c:"Pedicures",p:65,d:60,t:"Our longest pedicure, with mask and hot towels."},
- {id:14,n:"Nail Repair",c:"Extras",p:5,d:15,t:"Fix a single broken or lifted nail."},
- {id:15,n:"Removal",c:"Extras",p:10,d:20,t:"Gentle removal of gel, dip or extensions."},
- {id:16,n:"Paraffin Treatment",c:"Extras",p:15,d:15,t:"Warm wax for soft, smooth skin."},
- {id:17,n:"Gel Polish Change",c:"Extras",p:32,d:30,t:"Polish change only, not a full manicure."}
+ {id:1,n:"Classic Manicure",c:"Manicures",p:25,d:30,t:"Nail shaping, cuticle cleaning, lotion massage and polish."},
+ {id:2,n:"Paraffin Manicure",c:"Manicures",p:35,d:30,t:"Classic manicure with paraffin treatment, improves blood circulation."},
+ {id:3,n:"Signature Manicure",c:"Manicures",p:35,d:30,t:"Fruit scrub, tropical mask, extended massage, hot towel."},
+ {id:4,n:"Milk & Honey Manicure",c:"Manicures",p:40,d:30,t:"Organic milk & honey sugar scrub, organic butter cream, paraffin, hot towel."},
+ {id:5,n:"Elite Manicure",c:"Manicures",p:50,d:30,t:"Sugar scrub, hand massage, hydrating anti-aging mask, paraffin, extended hot stone massage with organic essential oil."},
+ {id:6,n:"Gel Manicure",c:"Manicures",p:37,d:30,t:"Classic manicure + gel polish cured under UV/LED, lasts up to 2 weeks. Add-ons: Take-off $5, French / American $5. Additional charge for various shapes and extra length."},
+ {id:7,n:"Dipping Powder (SNS)",c:"Manicures",p:50,d:30,t:"Includes classic manicure, 5 Vitamins and Calcium, No formaldehyde, No toluene, No DBP, No odor. Add-ons: Nail Extension $5, French / American $10, Take-off $5. Additional charge for various shapes and extra length."},
+ {id:8,n:"Classic Pedicure",c:"Pedicures",p:35,d:30,m:1,t:"Warm foot soak, nail shaping, cuticle cleaning, light foot massage, and polish. Perfect for a quick refresh."},
+ {id:9,n:"Paraffin Pedicure",c:"Pedicures",p:45,d:35,m:1,t:"Classic pedicure plus warm paraffin treatment to soften dry, cracked skin and improve blood circulation."},
+ {id:10,n:"Signature Pedicure",c:"Pedicures",p:45,d:40,m:1,t:"Foot soak, sugar scrub to remove dead skin, tropical mask, extended massage, and hot towel wrap."},
+ {id:11,n:"Milk & Honey Pedicure",c:"Pedicures",p:50,d:40,m:1,t:"Organic milk & honey sugar scrub, hydrating butter cream, paraffin treatment, and hot towel for silky soft feet."},
+ {id:12,n:"Jell-O Pedicure",c:"Pedicures",p:60,d:45,m:1,t:"Warm jelly soak that softens skin and relieves tired feet, followed by scrub, mask, massage, and polish."},
+ {id:13,n:"Detox Pedicure",c:"Pedicures",p:60,d:45,m:1,t:"Detox foot soak with sea salt and essential oils to draw out impurities, followed by scrub, mask, and relaxing massage."},
+ {id:14,n:"Deluxe Pedicure",c:"Pedicures",p:70,d:55,m:1,t:"Extended luxury pedicure with soak, scrub, mask, paraffin, extended massage, and hot towel wrap for total relaxation."},
+ {id:15,n:"Elite Pedicure",c:"Pedicures",p:80,d:60,m:1,t:"Our most luxurious pedicure: soak, sugar scrub, hydrating anti-aging mask, paraffin, extended hot stone massage with organic essential oil, and hot towel."},
+ {id:16,n:"Princess Manicure",c:"Kids",p:12,d:30,t:"Age 8 and under."},
+ {id:17,n:"Princess Pedicure",c:"Kids",p:25,d:30,t:"Age 8 and under."},
+ {id:18,n:"Little Miss Manicure",c:"Kids",p:15,d:30,t:"Age 12 and under."},
+ {id:19,n:"Little Miss Pedicure",c:"Kids",p:30,d:30,t:"Age 12 and under."},
+ {id:20,n:"Spa Kid Add-on",c:"Kids",p:10,d:10,t:"Sugar scrub, fruit mask and hot towel."},
+ {id:21,n:"Kids Polish Change, Hand (8 & under)",c:"Kids",p:8,d:10},
+ {id:22,n:"Kids Polish Change, Feet (8 & under)",c:"Kids",p:10,d:10},
+ {id:23,n:"Kids Polish Change, Hand (12 & under)",c:"Kids",p:10,d:10},
+ {id:24,n:"Kids Polish Change, Feet (12 & under)",c:"Kids",p:12,d:10},
+ {id:25,n:"Kids Gel Polish Add-on",c:"Kids",p:15,d:10},
+ {id:26,n:"Acrylic, Full Set",c:"Enhancements",p:40,d:60},
+ {id:27,n:"Acrylic, Fill-In",c:"Enhancements",p:30,d:60},
+ {id:28,n:"Acrylic with Gel Polish, Full Set",c:"Enhancements",p:55,d:60},
+ {id:29,n:"Acrylic with Gel Polish, Fill-In",c:"Enhancements",p:45,d:60},
+ {id:30,n:"Gel Powder, Full Set",c:"Enhancements",p:50,d:60},
+ {id:31,n:"Gel Powder, Fill-In",c:"Enhancements",p:40,d:60},
+ {id:32,n:"Solar Pink Powder, Full Set",c:"Enhancements",p:50,d:60},
+ {id:33,n:"Solar Pink Powder, Fill-In",c:"Enhancements",p:40,d:60},
+ {id:34,n:"Builder Gel / Liquid Gel, Full Set",c:"Enhancements",p:70,d:60},
+ {id:35,n:"Builder Gel / Liquid Gel, Fill-In",c:"Enhancements",p:60,d:60},
+ {id:36,n:"Ombre, Full Set",c:"Enhancements",p:65,d:60},
+ {id:37,n:"Ombre, Fill-In",c:"Enhancements",p:50,d:60},
+ {id:38,n:"Solar Pink & White, Full Set",c:"Enhancements",p:70,d:60},
+ {id:39,n:"Solar Pink & White, Fill-In",c:"Enhancements",p:60,d:60},
+ {id:40,n:"Gel X, Full Set",c:"Enhancements",p:65,d:60},
+ {id:41,n:"Regular Polish Change, Hand",c:"Additions",p:10,d:10},
+ {id:42,n:"Regular Polish Change, Feet",c:"Additions",p:15,d:10},
+ {id:43,n:"Gel Polish Change, Hand",c:"Additions",p:28,d:10},
+ {id:44,n:"Gel Polish Change, Feet",c:"Additions",p:30,d:10},
+ {id:45,n:"Acrylic Nail Removal Without Service",c:"Additions",p:15,d:10},
+ {id:46,n:"Gel Polish / Dipping Removal",c:"Additions",p:10,d:10},
+ {id:47,n:"Nail Buff Shine",c:"Additions",p:8,d:10},
+ {id:48,n:"Nail Trim On Hand Only",c:"Additions",p:8,d:10},
+ {id:49,n:"Nail Trim On Feet Only",c:"Additions",p:10,d:10},
+ {id:50,n:"Nail Repair",c:"Additions",p:3,d:10,l:"$3+"},
+ {id:51,n:"Nail Design",c:"Additions",p:5,d:10,l:"$5+"},
+ {id:52,n:"Rhinestones",c:"Additions",p:10,d:10,l:"$10+"},
+ {id:53,n:"Cut Down",c:"Additions",p:3,d:10},
+ {id:54,n:"French",c:"Additions",p:5,d:10,l:"$5+"},
+ {id:55,n:"High French",c:"Additions",p:10,d:10},
+ {id:56,n:"Ombre / Chrome",c:"Additions",p:15,d:10,l:"$15+"},
+ {id:57,n:"Individual Full-Set",c:"Lashes",p:120,d:60,t:"Touch-up: $65 (2 weeks), $75 (3 weeks)."},
+ {id:58,n:"Volume Full-Set",c:"Lashes",p:150,d:60,t:"Touch-up: $75 (2 weeks), $85 (3 weeks)."},
+ {id:59,n:"Cluster Lashes",c:"Lashes",p:50,d:30,l:"$50 to $70"},
+ {id:60,n:"Strip Lashes",c:"Lashes",p:20,d:30,t:"For one event only."},
+ {id:61,n:"Lash Removal Without Service",c:"Lashes",p:25,d:30,t:"With service: $15."},
+ {id:62,n:"Lash Lift",c:"Lashes",p:40,d:30},
+ {id:63,n:"Eyelash Tint",c:"Tinting",p:30,d:30},
+ {id:64,n:"Eyelash Tint with Lift",c:"Tinting",p:60,d:30},
+ {id:65,n:"Eyebrow Tint",c:"Tinting",p:25,d:30},
+ {id:66,n:"Eyebrow Tint with Shaping",c:"Tinting",p:35,d:30},
+ {id:67,n:"Eyebrows Wax",c:"Waxing",p:14,d:10},
+ {id:68,n:"Upper Lip Wax",c:"Waxing",p:10,d:10},
+ {id:69,n:"Lower Lip Wax",c:"Waxing",p:10,d:10},
+ {id:70,n:"Chin Wax",c:"Waxing",p:15,d:10},
+ {id:71,n:"Sideburns Wax",c:"Waxing",p:15,d:10},
+ {id:72,n:"Cheeks Wax",c:"Waxing",p:15,d:10},
+ {id:73,n:"Nose Wax",c:"Waxing",p:10,d:10},
+ {id:74,n:"Ears Wax",c:"Waxing",p:10,d:10},
+ {id:75,n:"Neck Wax",c:"Waxing",p:15,d:10},
+ {id:76,n:"Full Face Wax",c:"Waxing",p:40,d:30,t:"Includes eyebrows, upper lip, chin and sideburns."},
+ {id:77,n:"Under Arms Wax",c:"Waxing",p:20,d:30},
+ {id:78,n:"Half Arms Wax",c:"Waxing",p:30,d:30,l:"$30+"},
+ {id:79,n:"Full Arms Wax",c:"Waxing",p:50,d:30,l:"$50+"},
+ {id:80,n:"Half Leg Wax",c:"Waxing",p:40,d:30,l:"$40+"},
+ {id:81,n:"Full Leg Wax",c:"Waxing",p:60,d:30,l:"$60+"},
+ {id:82,n:"Bikini Line Wax",c:"Waxing",p:35,d:30,l:"$35+"},
+ {id:83,n:"Brazilian Wax",c:"Waxing",p:50,d:30,l:"$50+"},
+ {id:84,n:"Back Or Chest Wax",c:"Waxing",p:50,d:30,l:"$50+"},
+ {id:85,n:"Chest Wax",c:"Waxing",p:45,d:30},
+ {id:86,n:"Stomach Wax",c:"Waxing",p:30,d:30}
 ];
 SERVICES.forEach(s=>s.on=true);
-const CATS=["All","Enhancements","Manicures","Pedicures","Extras"];
+const CATS=["All","Manicures","Pedicures","Kids","Enhancements","Additions","Lashes","Tinting","Waxing"];
 const $=s=>document.querySelector(s);
 const svc=id=>SERVICES.find(s=>s.id===id);
 const MONTHS_LONG=["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -545,6 +616,8 @@ const hrs=t=>{const g=new Date(t).getDay();return g===0?[540,1020]:g===6?[540,11
 const fmtT=m=>{const h=Math.floor(m/60),mm=m%60;return (h>12?h-12:h)+":"+String(mm).padStart(2,"0")+(h>=12?" PM":" AM")};
 const fmtD=t=>{const d=new Date(t);return DAYS[d.getDay()]+", "+MONTHS[d.getMonth()]+" "+d.getDate()};
 const money=n=>"$"+n;
+const price=s=>s.l||money(s.p);
+const plus=ids=>[...ids].some(i=>svc(i).l)?"+":"";
 
 /* ---- bookings: start empty, new requests are added by the booking form ---- */
 let nextId=100;
@@ -568,17 +641,17 @@ document.querySelectorAll(".switch button").forEach(b=>b.onclick=()=>{
 });
 
 /* ---- website ---- */
-const w={cat:"All",cart:new Set(),open:new Set(),date:null,time:null};
+const w={cat:"Manicures",cart:new Set(),open:new Set(),date:null,time:null};
 function wCats(){$("#wcats").innerHTML=CATS.map(c=>`<button class="chip ${c===w.cat?"on":""}" data-wc="${c}">${c}</button>`).join("")}
 function wGrid(){
   $("#wgrid").innerHTML=SERVICES.filter(s=>s.on&&(w.cat==="All"||s.c===w.cat)).map(s=>{const sel=w.cart.has(s.id);
-   return `<div class="svc"><details class="more" data-sid="${s.id}"${w.open.has(s.id)?" open":""}><summary><h3>${s.n}</h3></summary><p>${s.t}</p></details><div class="foot"><div class="pr"><span>from ${money(s.p)}</span><small>${s.d} min</small></div><button class="pill ${sel?"sel":""}" data-ws="${s.id}" aria-pressed="${sel}">${sel?"Selected":"Select"}</button></div></div>`}).join("");
+   return `<div class="svc">${s.t?`<details class="more" data-sid="${s.id}"${w.open.has(s.id)?" open":""}><summary><h3>${s.n}</h3></summary><p>${s.t}</p></details>`:`<h3>${s.n}</h3>`}<div class="foot"><div class="pr"><span>${price(s)}</span>${s.m?`<small>${s.d} min</small>`:""}</div><button class="pill ${sel?"sel":""}" data-ws="${s.id}" aria-pressed="${sel}">${sel?"Selected":"Select"}</button></div></div>`}).join("");
 }
 const wMins=()=>[...w.cart].reduce((a,i)=>a+svc(i).d,0),wTot=()=>[...w.cart].reduce((a,i)=>a+svc(i).p,0);
 function wSum(){
   const ids=[...w.cart];
-  $("#wsum").innerHTML=ids.length?ids.map(i=>`<div><span>${svc(i).n}</span><span>${money(svc(i).p)}</span></div>`).join("")
-   +`<div><span>${w.date?fmtD(w.date):"Pick a date"}</span><span>${w.time!=null?fmtT(w.time):"Pick a time"}</span></div><div class="tot"><span>Total, ${wMins()} min</span><span>${money(wTot())}</span></div>`
+  $("#wsum").innerHTML=ids.length?ids.map(i=>`<div><span>${svc(i).n}</span><span>${price(svc(i))}</span></div>`).join("")
+   +`<div><span>${w.date?fmtD(w.date):"Pick a date"}</span><span>${w.time!=null?fmtT(w.time):"Pick a time"}</span></div><div class="tot"><span>Total${ids.every(i=>svc(i).m)?`, ${wMins()} min`:""}</span><span>${money(wTot())}${plus(ids)}</span></div>`
    :`<div class="empty" style="color:var(--steel)">Select at least one service above.</div>`;
   $("#wconfirm").disabled=!(ids.length&&w.time!=null);
 }
@@ -708,8 +781,8 @@ function renderAdmin(){
   $("#todayList").innerHTML=today.length?today.map(b=>bookingRow(b)).join(""):`<div class="empty">Nothing booked today.</div>`;
   $("#pendList").innerHTML=pend.length?pend.map(b=>bookingRow(b,true)).join(""):`<div class="empty">All caught up.</div>`;
   renderCal();
-  $("#btable").innerHTML=[...bookings].reverse().map(b=>`<tr><td><b>${b.name}</b></td><td>${bSvc(b)}</td><td>${fmtD(b.date)}, ${fmtT(b.start)}</td><td>${money(bTot(b))}</td><td><span class="tag ${b.status}">${b.status}</span></td><td><div class="actions">${b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`:b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:""}</div></td></tr>`).join("");
-  $("#stable").innerHTML=SERVICES.map(s=>`<tr><td><b>${s.n}</b></td><td>${s.c}</td><td>${money(s.p)}</td><td>${s.d} min</td><td><button class="tgl ${s.on?"on":""}" data-tg="${s.id}" role="switch" aria-checked="${s.on}" aria-label="Show ${s.n}"></button></td></tr>`).join("");
+  $("#btable").innerHTML=[...bookings].reverse().map(b=>`<tr><td><b>${b.name}</b></td><td>${bSvc(b)}</td><td>${fmtD(b.date)}, ${fmtT(b.start)}</td><td>${money(bTot(b))}${plus(b.ids)}</td><td><span class="tag ${b.status}">${b.status}</span></td><td><div class="actions">${b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`:b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:""}</div></td></tr>`).join("");
+  $("#stable").innerHTML=SERVICES.map(s=>`<tr><td><b>${s.n}</b></td><td>${s.c}</td><td>${price(s)}</td><td>${s.d} min</td><td><button class="tgl ${s.on?"on":""}" data-tg="${s.id}" role="switch" aria-checked="${s.on}" aria-label="Show ${s.n}"></button></td></tr>`).join("");
 }
 function renderCal(){
   const days=[...Array(7)].map((_,i)=>addDays(weekStart,i));
