@@ -184,7 +184,7 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 .dots button.on{width:26px;background:var(--sage-deep)}
 .count{text-align:center;font-size:12px;color:var(--steel);margin-top:12px}
 .hero.hasimg{background-size:cover;background-position:center}
-@media (max-width:700px){.slider{margin:0 -22px}}
+@media (max-width:700px){.slider{margin:0 calc(-1*var(--pr)) 0 calc(-1*var(--pl))}}
 
 [hidden]{display:none!important}
 .body{font-size:14.5px;line-height:1.65;color:#4a4f57;margin:12px 0;max-width:62ch}
@@ -267,7 +267,9 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 #reviews .rate .cats5 span{font-size:11px;padding:3px 9px}
 
 /* ---- phones ---- */
-html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
+html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}
+.site{touch-action:pan-y}
+.track,.revs,.dates{touch-action:pan-x pan-y}
 @supports (height:100dvh){body{height:100dvh}}
 .site{-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 @media (max-width:1000px){.nav nav a.btn{display:inline-flex}}
