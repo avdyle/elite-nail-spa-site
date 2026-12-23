@@ -386,6 +386,7 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
           <div class="field"><label for="wph">Phone</label><input id="wph" inputmode="tel" autocomplete="tel"></div>
           <div class="field"><label for="wpro">Professional</label><select id="wpro"><option>Any professional</option></select></div>
           <div style="margin-top:16px"><button class="btn" id="wconfirm" style="width:100%">Request booking</button></div>
+          <div class="note" id="whint" style="color:var(--gold-deep);font-weight:600"></div>
           <div class="note">No payment is taken online. We will confirm your appointment by phone or text.</div>
           <div class="ok" id="wok" hidden></div>
           <div class="cmodal" id="cmodal" hidden role="dialog" aria-modal="true" aria-labelledby="cmt"><div class="cbox"><div class="ccheck">&#10003;</div><h3 id="cmt">Request received</h3><p id="cmsg"></p><div class="csum" id="csum"></div><p class="note">We will contact you to confirm your appointment. Need to change it? Call 410-571-8511.</p><button class="btn" id="cdone" style="width:100%">Done</button></div></div>
@@ -698,6 +699,7 @@ function wSum(){
    +`<div><span>${w.date?fmtD(w.date):"Pick a date"}</span><span>${w.time!=null?fmtT(w.time):"Pick a time"}</span></div><div class="tot"><span>Total${ids.every(i=>svc(i).m)?`, ${wMins()} min`:""}</span><span>${money(wTot())}${plus(ids)}</span></div>`
    :`<div class="empty" style="color:var(--steel)">Select at least one service above.</div>`;
   $("#wconfirm").disabled=!(ids.length&&w.time!=null);
+  $("#whint").textContent=!ids.length?"Select a service above to continue.":w.time==null?"Pick a date and a time to continue.":""
 }
 const BOOKMIN=Math.max(TODAY,new Date(2027,0,1).getTime());
 function wDates(){
