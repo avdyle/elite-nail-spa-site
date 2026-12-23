@@ -98,17 +98,16 @@ body.dev .screen{border-radius:16px;border:1px solid var(--silver);box-shadow:0 
 .sum div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px}
 .sum .tot{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-weight:700}
 .note{font-size:12px;color:var(--steel);line-height:1.5;margin-top:10px}
-.datebtn{width:100%;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:15px;background:#fff;text-align:left}
-.wheelwrap{position:relative;margin:10px 0}
-.wheelwrap::after{content:"";position:absolute;left:0;right:0;top:132px;height:44px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);background:rgba(194,161,92,.08);pointer-events:none;border-radius:8px}
-.wheel{height:308px;box-sizing:border-box;padding:132px 0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
-.wheel::-webkit-scrollbar{display:none}
-.wheel:focus{outline:none}
-.wheel:focus-visible{outline:2px solid var(--gold);outline-offset:-2px;border-radius:8px}
-.wi{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;height:44px;scroll-snap-align:center;font-size:16px;color:var(--steel)}
-.wi b{font-weight:600;color:var(--graphite)}
-.wi.on,.wi.on span{color:var(--graphite)}
-.wi:disabled{opacity:.3}
+.mrow{display:flex;gap:8px;align-items:center}
+.mrow select{flex:1;min-width:0}
+.arr{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;font-size:22px;line-height:1;background:#fff;flex:none}
+.strip{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-ms-overflow-style:none;padding:4px 0;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.strip::-webkit-scrollbar{display:none}
+.sd{flex:0 0 calc((100% - 36px)/7);min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0;border:1px solid var(--line);border-radius:16px;background:#fff;font-size:11px;color:var(--steel)}
+.sd b{font-size:16px;color:var(--graphite);font-weight:600}
+.sd.on{background:var(--graphite);border-color:var(--graphite);color:#fff}
+.sd.on b{color:#fff}
+.sd:disabled{opacity:.3}
 .cmodal{position:fixed;inset:0;background:rgba(35,38,43,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
 .cmodal[hidden]{display:none}
 .cbox{background:#fff;border-radius:20px;padding:26px 22px;max-width:380px;width:100%;text-align:center;max-height:90vh;overflow:auto}
@@ -386,8 +385,9 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
       <div class="bookwrap">
         <div class="card">
           <h3>Date and time</h3>
-          <div class="field" style="margin-top:0"><label for="wdatebtn">Date</label><button class="datebtn" id="wdatebtn" type="button" aria-haspopup="dialog"><span id="wdatelabel">Choose a date</span><span aria-hidden="true">&#9662;</span></button></div>
-          <div class="cmodal" id="dmodal" hidden role="dialog" aria-modal="true" aria-labelledby="dmt"><div class="cbox"><h3 id="dmt">Choose a date</h3><div class="field" style="text-align:left"><label for="wmonth">Month</label><select id="wmonth"></select></div><div class="wheelwrap"><div class="wheel" id="wheel" tabindex="0" aria-label="Scroll to choose a day"></div></div><p class="note">Scroll to pick a day, then tap Done.</p><button class="btn" id="ddone" type="button" style="width:100%;margin-top:6px">Done</button></div></div>
+          <div class="field" style="margin-top:0"><label for="wmonth">Date</label><div class="mrow"><select id="wmonth"></select><button class="arr" id="wprev" type="button" aria-label="Previous 7 days">&#8249;</button><button class="arr" id="wnext" type="button" aria-label="Next 7 days">&#8250;</button></div></div>
+          <div class="strip" id="wstrip" role="listbox" aria-label="Choose a day, swipe sideways for more days"></div>
+          <p class="note" style="margin:6px 0 12px">Swipe sideways to see more days.</p>
           <div class="times" id="wtimes"></div>
         </div>
         <div class="card">
@@ -764,17 +764,18 @@ function wSum(){
   $("#whint").textContent=!ids.length?"Select a service above to continue.":w.time==null?"Pick a date and a time to continue.":""
 }
 const BOOKMIN=Math.max(TODAY,new Date(2027,0,1).getTime());
-const ROW=44;
-function wLabel(){$("#wdatelabel").textContent=fmtD(w.date)+", "+new Date(w.date).getFullYear()}
-function wheelTo(t,smooth){const wh=$("#wheel");wh.scrollTo({top:(new Date(t).getDate()-1)*ROW,behavior:smooth?"smooth":"auto"})}
-function buildWheel(){
+function stripTo(t,smooth){
+  const st=$("#wstrip"),el=st.querySelector(`[data-wy="${t}"]`);if(!el)return;
+  st.scrollTo({left:el.offsetLeft-st.offsetLeft,behavior:smooth?"smooth":"auto"});
+}
+function buildStrip(){
   const first=new Date(w.month),dim=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
   let h="";
   for(let d=1;d<=dim;d++){
     const t=new Date(first.getFullYear(),first.getMonth(),d).getTime();
-    h+=`<button type="button" class="wi ${t===w.date?"on":""}" data-wy="${t}" ${t<BOOKMIN?"disabled":""} aria-label="${fmtD(t)}"><span>${DAYS[new Date(t).getDay()]}</span><b>${MONTHS[first.getMonth()]} ${d}</b></button>`;
+    h+=`<button type="button" class="sd ${t===w.date?"on":""}" data-wy="${t}" ${t<BOOKMIN?"disabled":""} role="option" aria-selected="${t===w.date}" aria-label="${fmtD(t)}"><span>${DAYS[new Date(t).getDay()]}</span><b>${d}</b></button>`;
   }
-  $("#wheel").innerHTML=h;wheelTo(w.date,false);
+  $("#wstrip").innerHTML=h;stripTo(w.date,false);
 }
 function wDates(){
   const sel=document.getElementById("wmonth");
@@ -785,27 +786,17 @@ function wDates(){
       const o=document.createElement("option");o.value=m.getTime();o.textContent=MONTHS_LONG[m.getMonth()]+" "+m.getFullYear();sel.appendChild(o)}
   }
   sel.value=String(w.month);
-  buildWheel();wLabel();
+  buildStrip();
   wTimes();
 }
-function openDate(){$("#dmodal").hidden=false;wheelTo(w.date,false);$("#wheel").focus()}
-function closeDate(){$("#dmodal").hidden=true;$("#wdatebtn").focus()}
-$("#wdatebtn").onclick=openDate;$("#ddone").onclick=closeDate;
-$("#dmodal").addEventListener("click",e=>{if(e.target.id==="dmodal")closeDate()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#dmodal").hidden)closeDate()});
-let wheelT;
-$("#wheel").addEventListener("scroll",()=>{
-  clearTimeout(wheelT);
-  wheelT=setTimeout(()=>{
-    const items=[...$("#wheel").children];if(!items.length)return;
-    let i=Math.max(0,Math.min(items.length-1,Math.round($("#wheel").scrollTop/ROW)));
-    if(items[i].disabled){const f=items.findIndex(x=>!x.disabled);if(f<0)return;i=f;$("#wheel").scrollTo({top:f*ROW,behavior:"smooth"})}
-    const t=+items[i].dataset.wy;
-    items.forEach((x,k)=>x.classList.toggle("on",k===i));
-    if(t!==w.date){w.date=t;w.time=null;wLabel();wTimes();wSum()}
-  },110);
+$("#wstrip").addEventListener("click",e=>{
+  const b=e.target.closest("[data-wy]");if(!b||b.disabled)return;
+  w.date=+b.dataset.wy;w.time=null;
+  $("#wstrip").querySelectorAll(".sd").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-selected",on)});
+  wTimes();wSum();
 });
-$("#wheel").addEventListener("click",e=>{const b=e.target.closest("[data-wy]");if(b&&!b.disabled)wheelTo(+b.dataset.wy,true)});
+const stripStep=dir=>{const st=$("#wstrip");st.scrollBy({left:dir*st.clientWidth,behavior:"smooth"})};
+$("#wprev").onclick=()=>stripStep(-1);$("#wnext").onclick=()=>stripStep(1);
 document.getElementById("wmonth").addEventListener("change",e=>{
   w.month=+e.target.value;
   const first=new Date(w.month);
