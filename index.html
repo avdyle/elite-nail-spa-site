@@ -322,6 +322,8 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
   @media (max-width:360px){.hero h1{font-size:33px}.sec h2{font-size:26px}.logo{font-size:13px}}
 }
 </style>
+<div class="cmodal" id="lmodal" hidden role="dialog" aria-modal="true" aria-labelledby="lmt"><form class="cbox" id="lform" autocomplete="on"><h3 id="lmt">Staff login</h3><p class="note" style="margin:6px 0 14px">For Elite Nail &amp; Spa staff only.</p><div class="field" style="text-align:left"><label for="lem">Email</label><input id="lem" type="email" autocomplete="username" required></div><div class="field" style="text-align:left"><label for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password" required></div><div class="note" id="lerr" role="alert" style="color:var(--bad);min-height:18px"></div><button class="btn" id="lgo" type="submit" style="width:100%;margin-top:6px">Sign in</button><button class="mini" id="lx" type="button" style="margin-top:10px">Cancel</button></form></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>if(/[?&]frame=iphone/.test(location.search))document.documentElement.style.cssText+=";--sat:59px;--sab:34px"</script>
 </head>
 <body>
@@ -466,7 +468,7 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
         </form>
       </div>
     </div>
-    <div class="sfoot"><span>© Elite Nail &amp; Spa</span><span><a class="tl" href="#careers">Careers</a> · Terms · Privacy Policy</span></div>
+    <div class="sfoot"><span>© Elite Nail &amp; Spa</span><span><a class="tl" href="#careers">Careers</a> · <a class="tl" href="#" id="loginLink">Staff login</a> · Terms · Privacy Policy</span></div>
   </div>
 </div>
 
@@ -638,7 +640,21 @@ const bSvc=b=>b.ids.map(i=>svc(i).n).join(", ");
 const bTot=b=>b.ids.reduce((a,i)=>a+svc(i).p,0);
 
 /* ---- screen switch ---- */
-if(location.hash==="#owner")document.body.classList.add("dev");
+const sb=window.supabase.createClient("https://cgbelaxafuusrzyygrck.supabase.co","sb_publishable__XZj44kF9eJjX5Q79x9Dow_eylvr5iS");
+function openLogin(){$("#lerr").textContent="";$("#lmodal").hidden=false;$("#lem").focus()}
+function closeLogin(){$("#lmodal").hidden=true;$("#lpw").value=""}
+function enterOwner(){document.body.classList.add("dev");document.querySelector('.switch button[data-screen="admin"]').click()}
+async function staffRow(){const {data}=await sb.from("staff").select("role,active").maybeSingle();return data&&data.active?data:null}
+$("#loginLink").onclick=e=>{e.preventDefault();openLogin()};
+$("#lx").onclick=closeLogin;
+$("#lform").onsubmit=async e=>{
+  e.preventDefault();const b=$("#lgo");b.disabled=true;$("#lerr").textContent="";
+  const {error}=await sb.auth.signInWithPassword({email:$("#lem").value.trim(),password:$("#lpw").value});
+  if(error){$("#lerr").textContent="Sign in failed. Check your email and password.";b.disabled=false;return}
+  if(!(await staffRow())){await sb.auth.signOut();$("#lerr").textContent="This account does not have staff access.";b.disabled=false;return}
+  b.disabled=false;closeLogin();enterOwner();
+};
+sb.auth.getSession().then(async({data})=>{if(data.session&&await staffRow())enterOwner();else if(location.hash==="#owner")openLogin()});
 document.querySelectorAll(".switch button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".switch button").forEach(x=>x.classList.toggle("on",x===b));
   $("#scr-site").classList.toggle("on",b.dataset.screen==="site");
