@@ -93,8 +93,7 @@ body.dev .screen{border-radius:16px;border:1px solid var(--silver);box-shadow:0 
 .time.on{background:var(--graphite);color:#fff;border-color:var(--graphite)}
 .time[disabled]{opacity:.35;text-decoration:line-through;cursor:not-allowed}
 .field{display:grid;gap:5px;margin-top:12px}
-.field.req{position:relative}
-.field.req::after{content:"*";position:absolute;top:-2px;right:4px;color:#d12a2a;font-size:20px;line-height:1;font-weight:700}
+.field.req label::after{content:" *";color:#d12a2a;font-size:15px;font-weight:700;letter-spacing:0}
 .field label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--steel);font-weight:700}
 .field input,.field select{height:44px;border:1px solid var(--silver);border-radius:12px;padding:0 14px;font-size:14px;background:var(--paper);width:100%}
 .sum div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px}
