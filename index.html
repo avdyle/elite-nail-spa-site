@@ -644,7 +644,7 @@ const sb=window.supabase.createClient("https://cgbelaxafuusrzyygrck.supabase.co"
 function openLogin(){$("#lerr").textContent="";$("#lmodal").hidden=false;$("#lem").focus()}
 function closeLogin(){$("#lmodal").hidden=true;$("#lpw").value=""}
 function enterOwner(){document.body.classList.add("dev");document.querySelector('.switch button[data-screen="admin"]').click()}
-async function staffRow(){const {data}=await sb.from("staff").select("role,active").maybeSingle();return data&&data.active?data:null}
+async function staffRow(){const {data:u}=await sb.auth.getUser();if(!u||!u.user)return null;const {data}=await sb.from("staff").select("role,active").eq("user_id",u.user.id).maybeSingle();return data&&data.active?data:null}
 $("#loginLink").onclick=e=>{e.preventDefault();openLogin()};
 $("#lx").onclick=closeLogin;
 $("#lform").onsubmit=async e=>{
