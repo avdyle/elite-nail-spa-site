@@ -93,6 +93,8 @@ body.dev .screen{border-radius:16px;border:1px solid var(--silver);box-shadow:0 
 .time.on{background:var(--graphite);color:#fff;border-color:var(--graphite)}
 .time[disabled]{opacity:.35;text-decoration:line-through;cursor:not-allowed}
 .field{display:grid;gap:5px;margin-top:12px}
+.field.req{position:relative}
+.field.req::after{content:"*";position:absolute;top:-2px;right:4px;color:#d12a2a;font-size:20px;line-height:1;font-weight:700}
 .field label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--steel);font-weight:700}
 .field input,.field select{height:44px;border:1px solid var(--silver);border-radius:12px;padding:0 14px;font-size:14px;background:var(--paper);width:100%}
 .sum div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px}
@@ -431,9 +433,9 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
         <div class="card">
           <h3>Your booking</h3>
           <div class="sum" id="wsum"></div>
-          <div class="field"><label for="wnm">Full name</label><input id="wnm" autocomplete="name"></div>
-          <div class="field"><label for="wem">Email (optional)</label><input id="wem" type="email" inputmode="email" autocomplete="email" maxlength="160"></div>
-          <div class="field"><label for="wph">Phone</label><input id="wph" inputmode="tel" autocomplete="tel"></div>
+          <div class="field req"><label for="wnm">Full name</label><input id="wnm" autocomplete="name" required aria-required="true"></div>
+          <div class="field req"><label for="wem">Email</label><input id="wem" type="email" inputmode="email" autocomplete="email" maxlength="160" required aria-required="true"></div>
+          <div class="field req"><label for="wph">Phone</label><input id="wph" inputmode="tel" autocomplete="tel" required aria-required="true"></div>
           <div class="field"><label for="wnt">Notes (optional)</label><textarea id="wnt" rows="2" maxlength="500" placeholder="Anything we should know?"></textarea></div>
           <div class="field"><label for="wpro">Professional</label><select id="wpro"><option>Any professional</option></select></div>
           <div style="margin-top:16px"><button class="btn" id="wconfirm" style="width:100%">Request booking</button></div>
@@ -880,7 +882,6 @@ function wSum(){
   $("#wsum").innerHTML=ids.length?ids.map(i=>`<div><span>${esc(svc(i).n)}</span><span>${esc(price(svc(i)))}</span></div>`).join("")
    +`<div><span>${w.date?fmtD(w.date):"Pick a date"}</span><span>${w.time!=null?fmtT(w.time):"Pick a time"}</span></div><div class="tot"><span>Total${ids.every(i=>svc(i).m)?`, ${wMins()} min`:""}</span><span>${money(wTot())}${plus(ids)}</span></div>`
    :`<div class="empty" style="color:var(--steel)">Select at least one service above.</div>`;
-  $("#wconfirm").disabled=!(ids.length&&w.time!=null);
   $("#whint").textContent=!ids.length?"Select a service above to continue.":w.time==null?"Pick a date and a time to continue.":""
 }
 let BOOKMIN=Math.max(TODAY,new Date(2027,0,1).getTime());
@@ -955,19 +956,22 @@ document.addEventListener("click",e=>{
 });
 $("#wpro").addEventListener("change",()=>{w.time=null;wTimes();wSum()});
 $("#cdone").onclick=()=>{$("#cmodal").hidden=true;$("#wnm").value="";$("#wph").value="";$("#wnt").value="";$("#wem").value=""};
-const BOOK_ERR={slot_taken:"Sorry, that time was just taken. Please pick another time.",invalid_phone:"Please enter a phone number we can reach you at.",invalid_name:"Please enter your name.",invalid_email:"That email does not look right. Check it or leave it blank.",date_unavailable:"That date is not open for booking yet.",outside_hours:"That time is outside our opening hours.",in_the_past:"That time has already passed. Please pick another.",closed_day:"We are closed on that day. Please pick another date."};
+const BOOK_ERR={slot_taken:"Sorry, that time was just taken. Please pick another time.",invalid_phone:"Please enter a phone number we can reach you at.",invalid_name:"Please enter your name.",invalid_email:"Please enter a valid email address.",date_unavailable:"That date is not open for booking yet.",outside_hours:"That time is outside our opening hours.",in_the_past:"That time has already passed. Please pick another.",closed_day:"We are closed on that day. Please pick another date."};
+const jumpTo=id=>{const el=document.getElementById(id);if(el)$("#siteScroll").scrollTo({top:el.offsetTop-70,behavior:"smooth"})};
 $("#wconfirm").onclick=async()=>{
-  if(!w.cart.size||w.time==null)return;
-  const name=$("#wnm").value.trim(),phone=$("#wph").value.trim(),err=$("#werr");err.textContent="";
+  const err=$("#werr");err.textContent="";
+  if(!w.cart.size){jumpTo("services");toast("Please choose at least one service first.");return}
+  if(w.time==null){err.textContent="Pick a date and a time to continue.";jumpTo("book");toast("Please pick a date and a time.");return}
+  const name=$("#wnm").value.trim(),phone=$("#wph").value.trim();
   if(!name){err.textContent="Please enter your name.";$("#wnm").focus();return}
   const em=$("#wem").value.trim();
-  if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err.textContent="That email does not look right. Check it or leave it blank.";$("#wem").focus();return}
+  if(!em||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err.textContent=em?"That email does not look right. Please check it.":"Please enter your email.";$("#wem").focus();return}
   const dg=phone.replace(/\D/g,"");
   if(dg.length<10||dg.length>11){err.textContent="Please enter a phone number we can reach you at.";$("#wph").focus();return}
   const btn=$("#wconfirm");btn.disabled=true;btn.textContent="Sending...";
   const pro=$("#wpro").value,tech=techs.find(t=>t.n===pro);
   const {data,error}=await sb.rpc("request_booking",{p_name:name,p_phone:phone,p_services:[...w.cart],p_day:ymd(w.date),p_start_min:w.time,p_staff_id:pro==="Any professional"||!tech?null:tech.id,p_notes:$("#wnt").value.trim()||null,p_email:$("#wem").value.trim()||null});
-  btn.textContent="Request booking";
+  btn.textContent="Request booking";btn.disabled=false;
   availOk[w.date]=null;
   if(error||!data){
     err.textContent=BOOK_ERR[error&&error.message]||"We could not send your request. Please try again, or call us at 410-571-8511.";
