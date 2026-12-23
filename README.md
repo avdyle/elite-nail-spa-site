@@ -24,3 +24,6 @@ Live preview: https://avdyle.github.io/elite-nail-spa-site/
 - The booking month list is fixed to 2027 (search `new Date(2027`).
 - Overview and review excerpts came from a Nearie listing. Confirm them with the owner before launch.
 - The owner back end is hidden from visitors. Open the site with `#owner` on the end of the address to see it.
+
+- Owner calendar: drag a booking to move it (week view changes day/time, "By technician" view also changes technician). Click a booking to edit name, phone, notes, services, length, technician and status, or delete it. Double-click an empty spot to add one. Notes are shown on the calendar blocks and in the list under the calendar.
+- Customers can leave an optional note on the booking form. Run migrations in `supabase/migrations/` in order.

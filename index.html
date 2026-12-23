@@ -165,7 +165,7 @@ body.dev .screen{border-radius:16px;border:1px solid var(--silver);box-shadow:0 
 .tech .add label{display:grid;gap:3px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--steel);font-weight:700}
 .tech .add input{height:36px;border:1px solid var(--silver);border-radius:10px;padding:0 10px;font-size:13px;background:var(--paper)}
 
-.cal{border:1px solid var(--silver);border-radius:16px;overflow:hidden}
+.cal{border:1px solid var(--silver);border-radius:16px;overflow-x:auto;overflow-y:hidden}
 .calhead{display:grid;grid-template-columns:56px repeat(7,1fr);background:var(--mist);border-bottom:1px solid var(--line)}
 .calhead div{padding:10px 8px;font-size:12px;font-weight:700;text-align:center}
 .calhead div small{display:block;font-weight:500;color:var(--steel)}
@@ -174,7 +174,24 @@ body.dev .screen{border-radius:16px;border:1px solid var(--silver);box-shadow:0 
 .hours div{height:48px;font-size:10.5px;color:var(--steel);padding:4px 8px;border-top:1px solid var(--line)}
 .col{position:relative;border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 47px,var(--line) 47px,var(--line) 48px)}
 .col.closed{background-color:var(--mist)}
-.blk{position:absolute;border-radius:8px;padding:4px 6px;font-size:11px;line-height:1.25;overflow:hidden;border:1px solid var(--graphite);background:#eceef1;cursor:default}
+.blk{position:absolute;border-radius:8px;padding:4px 6px;font-size:11px;line-height:1.25;overflow:hidden;border:1px solid var(--graphite);background:#eceef1;cursor:grab;user-select:none;-webkit-user-select:none}
+.blk .bs{display:block;color:var(--steel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk .bn{display:block;color:var(--gold-deep);font-style:italic;overflow:hidden;text-overflow:ellipsis}
+.blk.dragging{z-index:60;opacity:.9;box-shadow:0 10px 26px rgba(20,24,30,.28);cursor:grabbing;transition:none}
+.col{overflow:hidden}
+.item .who .bn{display:block;color:var(--gold-deep);font-style:italic}
+.bbox{text-align:left;max-width:560px}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.bbox textarea,.bbox input,.bbox select{width:100%}
+.slist{max-height:150px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin-top:6px}
+.slist h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--steel);margin:8px 0 2px}
+.sli{display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 0}
+.sli input{width:auto}
+.field .sli{text-transform:none;letter-spacing:normal;font-size:13px;font-weight:500;color:var(--graphite);display:flex;margin:0}
+.field .sli span{font-size:12px;color:var(--steel)}
+.sli span{margin-left:auto;color:var(--steel);font-size:12px;white-space:nowrap}
+.brow{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.brow .btn{flex:1}
 .blk.Pending{background:#fff;border-style:dashed}
 .blk.Cancelled{display:none}
 .blk b{display:block;font-size:11.5px}
@@ -335,6 +352,15 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
 <div class="cmodal" id="lmodal" hidden role="dialog" aria-modal="true" aria-labelledby="lmt"><form class="cbox" id="lform" autocomplete="on"><h3 id="lmt">Staff login</h3><p class="note" style="margin:6px 0 14px">For Elite Nail &amp; Spa staff only.</p><div class="field" style="text-align:left"><label for="lem">Email</label><input id="lem" type="email" autocomplete="username" required></div><div class="field" style="text-align:left"><label for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password" required></div><div class="note" id="lerr" role="alert" style="color:var(--bad);min-height:18px"></div><button class="mini" id="lforgot" type="button" style="margin-bottom:6px">Forgot password?</button>
 <button class="btn" id="lgo" type="submit" style="width:100%;margin-top:6px">Sign in</button><button class="mini" id="lx" type="button" style="margin-top:10px">Cancel</button></form></div>
 <div class="cmodal" id="rmodal" hidden role="dialog" aria-modal="true" aria-labelledby="rmt"><form class="cbox" id="rform"><h3 id="rmt">Set a new password</h3><p class="note" style="margin:6px 0 14px">Choose a strong password you do not use anywhere else.</p><input type="text" autocomplete="username" hidden><div class="field" style="text-align:left"><label for="rpw">New password</label><input id="rpw" type="password" autocomplete="new-password" minlength="10" required></div><div class="field" style="text-align:left"><label for="rpw2">Confirm password</label><input id="rpw2" type="password" autocomplete="new-password" minlength="10" required></div><div class="note" id="rerr" role="alert" style="color:var(--bad);min-height:18px"></div><button class="btn" id="rgo" type="submit" style="width:100%;margin-top:6px">Save password</button></form></div>
+<div class="cmodal" id="bmodal" hidden role="dialog" aria-modal="true" aria-labelledby="bmt"><form class="cbox bbox" id="bform"><h3 id="bmt" style="text-align:center">Booking</h3>
+<div class="bgrid"><div class="field"><label for="bnm">Client name</label><input id="bnm" maxlength="120" required></div><div class="field"><label for="bph">Phone</label><input id="bph" inputmode="tel" maxlength="30"></div>
+<div class="field"><label for="bdt">Date</label><input id="bdt" type="date" required></div><div class="field"><label for="btm">Time</label><input id="btm" type="time" step="900" required></div>
+<div class="field"><label for="bdu">Length (minutes)</label><input id="bdu" type="number" min="10" max="480" step="5" required></div><div class="field"><label for="btc">Technician</label><select id="btc"></select></div>
+<div class="field"><label for="bst">Status</label><select id="bst"><option>Pending</option><option>Confirmed</option><option>Cancelled</option><option>Completed</option><option>No show</option></select></div></div>
+<div class="field"><label for="bnt">Notes</label><textarea id="bnt" rows="3" maxlength="1000"></textarea></div>
+<div class="field"><label for="bsf">Services</label><input id="bsf" placeholder="Search services"><div class="slist" id="bsl"></div><div class="note" id="bsum"></div></div>
+<div class="note" id="berr" role="alert" style="color:var(--bad);min-height:16px"></div>
+<div class="brow"><button class="btn" type="submit" id="bsave">Save</button><button class="mini" type="button" id="bclose">Close</button><button class="mini" type="button" id="bdel" style="color:var(--bad)">Delete booking</button></div></form></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>if(/[?&]frame=iphone/.test(location.search))document.documentElement.style.cssText+=";--sat:59px;--sab:34px"</script>
 </head>
@@ -395,6 +421,7 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
           <div class="sum" id="wsum"></div>
           <div class="field"><label for="wnm">Full name</label><input id="wnm" autocomplete="name"></div>
           <div class="field"><label for="wph">Phone</label><input id="wph" inputmode="tel" autocomplete="tel"></div>
+          <div class="field"><label for="wnt">Notes (optional)</label><textarea id="wnt" rows="2" maxlength="500" placeholder="Anything we should know?"></textarea></div>
           <div class="field"><label for="wpro">Professional</label><select id="wpro"><option>Any professional</option></select></div>
           <div style="margin-top:16px"><button class="btn" id="wconfirm" style="width:100%">Request booking</button></div>
           <div class="note" id="werr" role="alert" style="color:var(--bad)"></div>
@@ -511,13 +538,14 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
       </section>
 
       <section class="adm" id="a-calendar">
-        <div class="head"><div><h2>Week calendar</h2><p id="weekLabel"></p></div><div class="actions"><button class="mini" id="prevW">Previous</button><button class="mini" id="nextW">Next</button></div></div>
+        <div class="head"><div><h2>Week calendar</h2><p id="weekLabel"></p></div><div class="actions" style="flex-wrap:wrap;justify-content:flex-end"><button class="mini on" id="cmWeek">Week</button><button class="mini" id="cmTech">By technician</button><button class="mini" id="todayB">Today</button><button class="mini" id="prevW">Previous</button><button class="mini" id="nextW">Next</button><button class="btn" id="newB" style="padding:8px 16px;font-size:12.5px">New booking</button></div></div>
         <div class="cal"><div class="calhead" id="calhead"></div><div class="calbody" id="calbody"></div></div>
-        <p class="note">Solid blocks are confirmed. Dashed blocks are waiting for your answer.</p>
+        <p class="note">Drag a booking to move it (press and hold on a phone). Click a booking to edit it, or double-click an empty spot to add one. Solid blocks are confirmed; dashed blocks are waiting for your answer.</p>
+        <div class="panelbox" style="margin-top:16px"><h3>Bookings and notes in this view</h3><div id="calnotes"></div></div>
       </section>
 
       <section class="adm" id="a-bookings">
-        <div class="head"><div><h2>All bookings</h2><p>Newest requests first.</p></div></div>
+        <div class="head"><div><h2>All bookings</h2><p>Newest requests first.</p></div><div class="actions"><button class="btn" id="newB2" style="padding:8px 16px;font-size:12.5px">New booking</button></div></div>
         <div class="panelbox"><table><thead><tr><th>Client</th><th>Services</th><th>When</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="btable"></tbody></table></div>
       </section>
 
@@ -686,7 +714,7 @@ const etParts=iso=>{const p={};new Intl.DateTimeFormat("en-US",{timeZone:"Americ
 let ownerTimer=null;
 async function loadOwner(){
   const [bk,st,to,sv]=await Promise.all([
-    sb.from("bookings").select("id,client_name,staff_id,starts_at,ends_at,status,is_test,created_at,booking_services(service_id,price_cents),booking_contacts(phone,email)").order("created_at",{ascending:true}).limit(2000),
+    sb.from("bookings").select("id,client_name,staff_id,notes,starts_at,ends_at,status,is_test,created_at,booking_services(service_id,price_cents),booking_contacts(phone,email)").order("created_at",{ascending:true}).limit(2000),
     sb.from("staff").select("id,name,role,bookable,active").order("id"),
     sb.from("time_off").select("id,staff_id,starts_on,ends_on"),
     sb.from("services").select("id,price_cents,duration_min,active")]);
@@ -698,12 +726,12 @@ async function loadOwner(){
     const a=etParts(b.starts_at),c=Array.isArray(b.booking_contacts)?b.booking_contacts[0]:b.booking_contacts;
     return {id:b.id,name:b.client_name,ids:b.booking_services.map(x=>x.service_id),total:b.booking_services.reduce((t,x)=>t+x.price_cents,0)/100,
       date:a.date,start:a.min,dur:Math.round((new Date(b.ends_at)-new Date(b.starts_at))/60000),pro:names.get(b.staff_id)||"",
-      status:ST[b.status]||b.status,phone:c&&c.phone||"",test:!!b.is_test}}));
+      status:ST[b.status]||b.status,phone:c&&c.phone||"",test:!!b.is_test,notes:b.notes||"",sid:b.staff_id}}));
   wGrid();wSum();wTimes();renderAdmin();
 }
 async function startOwner(){
   isOwner=true;await loadOwner();
-  if(!ownerTimer)ownerTimer=setInterval(()=>{if(document.visibilityState==="visible")loadOwner()},60000);
+  if(!ownerTimer)ownerTimer=setInterval(()=>{if(document.visibilityState==="visible"&&!drag&&$("#bmodal").hidden)loadOwner()},60000);
 }
 $("#signout").onclick=async()=>{await sb.auth.signOut();location.reload()};
 function openLogin(){$("#lerr").style.color="var(--bad)";$("#lerr").textContent="";$("#lmodal").hidden=false;$("#lem").focus()}
@@ -828,7 +856,7 @@ document.addEventListener("click",e=>{
   if(t=e.target.closest("[data-jump]")){const el=document.getElementById(t.dataset.jump);if(el)$("#siteScroll").scrollTo({top:el.offsetTop-70,behavior:"smooth"});return}
 });
 $("#wpro").addEventListener("change",()=>{w.time=null;wTimes();wSum()});
-$("#cdone").onclick=()=>{$("#cmodal").hidden=true;$("#wnm").value="";$("#wph").value=""};
+$("#cdone").onclick=()=>{$("#cmodal").hidden=true;$("#wnm").value="";$("#wph").value="";$("#wnt").value=""};
 const BOOK_ERR={slot_taken:"Sorry, that time was just taken. Please pick another time.",invalid_phone:"Please enter a phone number we can reach you at.",invalid_name:"Please enter your name.",date_unavailable:"That date is not open for booking yet.",outside_hours:"That time is outside our opening hours.",in_the_past:"That time has already passed. Please pick another."};
 $("#wconfirm").onclick=async()=>{
   if(!w.cart.size||w.time==null)return;
@@ -838,7 +866,7 @@ $("#wconfirm").onclick=async()=>{
   if(dg.length<10||dg.length>11){err.textContent="Please enter a phone number we can reach you at.";$("#wph").focus();return}
   const btn=$("#wconfirm");btn.disabled=true;btn.textContent="Sending...";
   const pro=$("#wpro").value,tech=techs.find(t=>t.n===pro);
-  const {data,error}=await sb.rpc("request_booking",{p_name:name,p_phone:phone,p_services:[...w.cart],p_day:ymd(w.date),p_start_min:w.time,p_staff_id:pro==="Any professional"||!tech?null:tech.id});
+  const {data,error}=await sb.rpc("request_booking",{p_name:name,p_phone:phone,p_services:[...w.cart],p_day:ymd(w.date),p_start_min:w.time,p_staff_id:pro==="Any professional"||!tech?null:tech.id,p_notes:$("#wnt").value.trim()||null});
   btn.textContent="Request booking";
   availOk[w.date]=null;
   if(error||!data){
@@ -875,13 +903,12 @@ document.addEventListener("click",e=>{
   const c=e.target.closest("[data-st]");if(c)setStatus(c.dataset.id,c.dataset.st);
   const g=e.target.closest("[data-tg]");if(g){toggleSvc(svc(+g.dataset.tg))}
 });
-$("#prevW").onclick=()=>{weekStart=addDays(weekStart,-7);renderAdmin()};
-$("#nextW").onclick=()=>{weekStart=addDays(weekStart,7);renderAdmin()};
+
 
 function bookingRow(b,showDate){
   const acts=b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`
     :b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:"";
-  return `<div class="item"><div class="time-col">${showDate?fmtD(b.date).replace(/^\w+, /,""):fmtT(b.start)}</div><div class="who"><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<span>${bSvc(b)}${showDate?" · "+fmtT(b.start):""}${b.phone?" · "+esc(b.phone):""}</span></div><span class="tag ${b.status}">${b.status}</span><div class="actions">${acts}</div></div>`;
+  return `<div class="item"><div class="time-col">${showDate?fmtD(b.date).replace(/^\w+, /,""):fmtT(b.start)}</div><div class="who"><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<span>${bSvc(b)}${showDate?" · "+fmtT(b.start):""}${b.phone?" · "+esc(b.phone):""}</span>${b.notes?`<span class="bn">Note: ${esc(b.notes)}</span>`:""}</div><span class="tag ${b.status}">${b.status}</span><div class="actions">${acts}<button class="mini" data-edit="${b.id}">Edit</button></div></div>`;
 }
 function fmtRange(r){return r.from===r.to?fmtD(r.from):fmtD(r.from)+" to "+fmtD(r.to)}
 function renderTechs(){
@@ -935,24 +962,202 @@ function renderAdmin(){
   $("#todayList").innerHTML=today.length?today.map(b=>bookingRow(b)).join(""):`<div class="empty">Nothing booked today.</div>`;
   $("#pendList").innerHTML=pend.length?pend.map(b=>bookingRow(b,true)).join(""):`<div class="empty">All caught up.</div>`;
   renderCal();
-  $("#btable").innerHTML=[...bookings].reverse().map(b=>`<tr><td><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<br><small>${esc(b.phone||"")}</small></td><td>${bSvc(b)}</td><td>${fmtD(b.date)}, ${fmtT(b.start)}</td><td>${money(bTot(b))}${plus(b.ids)}</td><td><span class="tag ${b.status}">${b.status}</span></td><td><div class="actions">${b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`:b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:""}</div></td></tr>`).join("");
+  $("#btable").innerHTML=[...bookings].reverse().map(b=>`<tr><td><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<br><small>${esc(b.phone||"")}</small>${b.notes?`<br><small class="bn" style="color:var(--gold-deep)">Note: ${esc(b.notes)}</small>`:""}</td><td>${bSvc(b)}</td><td>${fmtD(b.date)}, ${fmtT(b.start)}</td><td>${money(bTot(b))}${plus(b.ids)}</td><td><span class="tag ${b.status}">${b.status}</span></td><td><div class="actions">${b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`:b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:""}<button class="mini" data-edit="${b.id}">Edit</button></div></td></tr>`).join("");
   $("#stable").innerHTML=SERVICES.map(s=>`<tr><td><b>${s.n}</b></td><td>${s.c}</td><td>${price(s)}</td><td>${s.d} min</td><td><button class="tgl ${s.on?"on":""}" data-tg="${s.id}" role="switch" aria-checked="${s.on}" aria-label="Show ${s.n}"></button></td></tr>`).join("");
 }
+/* ---- calendar: week or by-technician, drag to move, click to edit ---- */
+const TCOL=["#7d848e","#8a6a2b","#587566","#a2691a","#5b6f9c","#9c5b7a"];
+let calMode="week",dayView=TODAY,calCols=[],drag=null;
+const techColor=n=>{const i=techs.findIndex(t=>t.n===n);return TCOL[(i<0?0:i)%TCOL.length]};
+const hhmm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const etWall=i=>{const p=etParts2(i);return Date.UTC(p.y,p.mo-1,p.d,p.h,p.mi)};
+function etParts2(i){const o={};new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(new Date(i)).forEach(x=>o[x.type]=x.value);return {y:+o.year,mo:+o.month,d:+o.day,h:+o.hour,mi:+o.minute}}
+function etToISO(dateTs,min){const d=new Date(dateTs),wall=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),0,min);let o=etWall(wall)-wall;let i=wall-o;o=etWall(i)-i;i=wall-o;return new Date(i).toISOString()}
+function blockHtml(b,n){
+  const h=Math.max(b.dur*1.6-2,b.notes?68:44),sv=bSvc(b);
+  const tip=[b.name,fmtT(b.start)+" to "+fmtT(b.start+b.dur),b.pro,sv,b.phone,b.notes?"Note: "+b.notes:""].filter(Boolean).join("\n");
+  return `<div class="blk ${esc(b.status.replace(" ",""))}" data-bid="${esc(b.id)}" style="top:${(b.start-540)*1.6}px;height:${h}px;left:calc(${b._l*100/n}% + 2px);width:calc(${100/n}% - 4px);border-left:4px solid ${techColor(b.pro)}" title="${esc(tip)}"><b>${esc(b.name)}${b.test?" (test)":""}</b>${fmtT(b.start)}${calMode==="week"&&b.pro?" · "+esc(b.pro):""}<span class="bs">${esc(sv)}</span>${b.notes?`<span class="bn">Note: ${esc(b.notes)}</span>`:""}</div>`;
+}
 function renderCal(){
-  const days=[...Array(7)].map((_,i)=>addDays(weekStart,i));
-  $("#weekLabel").textContent=fmtD(days[0])+" to "+fmtD(days[6]);
-  $("#calhead").innerHTML="<div></div>"+days.map(t=>`<div class="${t===TODAY?"today":""}">${DAYS[new Date(t).getDay()]}<small>${new Date(t).getDate()}${t===TODAY?" · today":""}</small></div>`).join("");
-  let hours='<div class="hours">';for(let h=9;h<20;h++){hours+=`<div>${h>12?h-12:h} ${h>=12?"PM":"AM"}</div><div></div>`}hours+="</div>";
-  const PX=48/60; // 48px per hour row pair? each hour = 96px (two 48px rows)
-  let html=hours;
-  days.forEach(t=>{
-    const bs=bookings.filter(b=>b.date===t&&b.status!=="Cancelled").sort((a,b)=>a.start-b.start);
+  let cols;
+  if(calMode==="week"){
+    const days=[...Array(7)].map((_,i)=>addDays(weekStart,i));
+    $("#weekLabel").textContent=fmtD(days[0])+" to "+fmtD(days[6]);
+    cols=days.map(t=>({head:`${DAYS[new Date(t).getDay()]}<small>${new Date(t).getDate()}${t===TODAY?" · today":""}</small>`,cls:t===TODAY?"today":"",date:t,tech:null,items:bookings.filter(b=>b.date===t&&b.status!=="Cancelled")}));
+  }else{
+    $("#weekLabel").textContent=fmtD(dayView)+", each column is one technician";
+    const act=techs.filter(t=>!t.left);
+    cols=act.map(t=>({head:esc(t.n)+`<small>${techOff(t,dayView)?"Off":"&nbsp;"}</small>`,cls:"",date:dayView,tech:t,items:bookings.filter(b=>b.date===dayView&&b.pro===t.n&&b.status!=="Cancelled")}));
+    const un=bookings.filter(b=>b.date===dayView&&!act.some(t=>t.n===b.pro)&&b.status!=="Cancelled");
+    if(un.length)cols.push({head:"Unassigned<small>&nbsp;</small>",cls:"",date:dayView,tech:null,items:un});
+  }
+  calCols=cols;
+  const cw=calMode==="week"?96:120,head=$("#calhead"),body=$("#calbody");
+  head.style.gridTemplateColumns=body.style.gridTemplateColumns=`56px repeat(${cols.length},minmax(${cw}px,1fr))`;
+  head.style.minWidth=body.style.minWidth=(56+cols.length*cw)+"px";
+  head.innerHTML="<div></div>"+cols.map(c=>`<div class="${c.cls}">${c.head}</div>`).join("");
+  let html='<div class="hours">';for(let h=9;h<20;h++){html+=`<div>${h>12?h-12:h} ${h>=12?"PM":"AM"}</div><div></div>`}html+="</div>";
+  cols.forEach((c,ci)=>{
+    const bs=[...c.items].sort((a,b)=>a.start-b.start);
     const lanes=[];bs.forEach(b=>{let l=lanes.findIndex(e=>e<=b.start);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=b.start+b.dur;b._l=l});
     const n=Math.max(1,lanes.length);
-    html+=`<div class="col ${closed(t)?"closed":""}" style="height:${21*48}px">`+bs.map(b=>`<div class="blk ${b.status}" style="top:${(b.start-540)*1.6}px;height:${Math.max(b.dur*1.6-2,22)}px;left:calc(${b._l*100/n}% + 2px);width:calc(${100/n}% - 4px)" title="${esc(b.name)}: ${bSvc(b)}"><b>${esc(b.name)}</b>${fmtT(b.start)}</div>`).join("")+`</div>`;
+    html+=`<div class="col ${calMode==="week"&&closed(c.date)?"closed":""}" data-ci="${ci}" style="height:${21*48}px">`+bs.map(b=>blockHtml(b,n)).join("")+`</div>`;
   });
-  $("#calbody").innerHTML=html;
+  body.innerHTML=html;
+  $("#cmWeek").classList.toggle("on",calMode==="week");$("#cmTech").classList.toggle("on",calMode==="tech");
+  const list=cols.flatMap(c=>c.items).sort((a,b)=>a.date-b.date||a.start-b.start);
+  $("#calnotes").innerHTML=list.length?list.map(b=>`<div class="item"><div class="time-col">${esc(fmtD(b.date).replace(/^\w+, /,""))}<br>${fmtT(b.start)}</div><div class="who"><b>${esc(b.name)}${b.test?" (test)":""}</b><span>${esc(b.pro||"Unassigned")} · ${bSvc(b)}${b.phone?" · "+esc(b.phone):""}</span>${b.notes?`<span class="bn">Note: ${esc(b.notes)}</span>`:`<span style="color:var(--steel)">No note</span>`}</div><span class="tag ${esc(b.status.replace(" ",""))}">${esc(b.status)}</span><div class="actions"><button class="mini" data-edit="${esc(b.id)}">Edit</button></div></div>`).join(""):`<div class="empty">No bookings in this view.</div>`;
 }
+const calStep=d=>{if(calMode==="week")weekStart=addDays(weekStart,7*d);else dayView=addDays(dayView,d);renderCal()};
+$("#prevW").onclick=()=>calStep(-1);$("#nextW").onclick=()=>calStep(1);
+$("#todayB").onclick=()=>{weekStart=(()=>{const d=new Date(TODAY);return addDays(TODAY,-((d.getDay()+6)%7))})();dayView=TODAY;renderCal()};
+$("#cmWeek").onclick=()=>{calMode="week";weekStart=(()=>{const d=new Date(dayView);return addDays(dayView,-((d.getDay()+6)%7))})();renderCal()};
+$("#cmTech").onclick=()=>{calMode="tech";if(dayView<weekStart||dayView>=addDays(weekStart,7))dayView=weekStart;renderCal()};
+
+function conflict(b,date,start,dur,tech){
+  if(!tech)return "";
+  if(techOff(tech,date))return tech.n+" is marked off on "+fmtD(date)+".";
+  const o=bookings.find(x=>x.id!==b.id&&x.pro===tech.n&&x.date===date&&!["Cancelled","No show"].includes(x.status)&&!x.test&&x.start<start+dur&&start<x.start+x.dur);
+  return o?tech.n+" already has "+o.name+" at "+fmtT(o.start)+".":"";
+}
+async function moveBooking(b,date,start,tech){
+  const msg=conflict(b,date,start,b.dur,tech||techs.find(t=>t.n===b.pro));
+  if(msg&&!confirm(msg+" Move anyway?")){renderCal();return}
+  const old={date:b.date,start:b.start,pro:b.pro,sid:b.sid};
+  b.date=date;b.start=start;if(tech){b.pro=tech.n;b.sid=tech.id}
+  renderAdmin();
+  const sIso=etToISO(date,start),eIso=new Date(new Date(sIso).getTime()+b.dur*60000).toISOString();
+  const patch={starts_at:sIso,ends_at:eIso};if(tech)patch.staff_id=tech.id;
+  const {data,error}=await sb.from("bookings").update(patch).eq("id",b.id).select("id");
+  if(error||!data||!data.length){Object.assign(b,old);renderAdmin();toast("The move was not saved. Please try again.");return}
+  wTimes();toast("Moved "+b.name+" to "+fmtD(date)+" at "+fmtT(start)+(tech?" with "+tech.n:"")+".");
+}
+function dropTarget(x,y,grabY,dur){
+  const cols=[...document.querySelectorAll("#calbody .col")];
+  const el=cols.find(c=>{const r=c.getBoundingClientRect();return x>=r.left&&x<r.right});
+  if(!el)return null;
+  const r=el.getBoundingClientRect(),cfg=calCols[+el.dataset.ci];
+  let m=540+(y-grabY-r.top)/1.6;m=Math.round(m/15)*15;m=Math.max(540,Math.min(1170-15,m));
+  return {date:cfg.date,tech:cfg.tech,start:m};
+}
+$("#calbody").addEventListener("pointerdown",e=>{
+  const el=e.target.closest(".blk");if(!el||(e.pointerType==="mouse"&&e.button!==0))return;
+  const b=bookings.find(x=>x.id===el.dataset.bid);if(!b)return;
+  const r=el.getBoundingClientRect();
+  drag={el,b,x0:e.clientX,y0:e.clientY,grabY:e.clientY-r.top,active:false,touch:e.pointerType!=="mouse",id:e.pointerId,t:null};
+  if(drag.touch)drag.t=setTimeout(()=>{if(drag&&!drag.active)startDrag()},300);
+});
+function startDrag(){drag.active=true;drag.el.classList.add("dragging");try{drag.el.setPointerCapture(drag.id)}catch(_){}if(navigator.vibrate)navigator.vibrate(15)}
+window.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
+  if(!drag.active){
+    if(Math.hypot(dx,dy)>(drag.touch?9:5)){if(drag.touch){clearTimeout(drag.t);drag=null}else startDrag()}
+    return;
+  }
+  e.preventDefault();drag.el.style.transform=`translate(${dx}px,${dy}px)`;
+});
+window.addEventListener("touchmove",e=>{if(drag&&drag.active)e.preventDefault()},{passive:false});
+function endDrag(e,cancel){
+  if(!drag||e.pointerId!==drag.id)return;
+  clearTimeout(drag.t);const d=drag;drag=null;
+  if(!d.active){if(!cancel)openBooking(d.b);return}
+  d.el.classList.remove("dragging");d.el.style.transform="";
+  if(cancel)return;
+  const t=dropTarget(e.clientX,e.clientY,d.grabY,d.b.dur);
+  if(!t||(t.date===d.b.date&&t.start===d.b.start&&(!t.tech||t.tech.n===d.b.pro)))return;
+  moveBooking(d.b,t.date,t.start,t.tech);
+}
+window.addEventListener("pointerup",e=>endDrag(e,false));
+window.addEventListener("pointercancel",e=>endDrag(e,true));
+$("#calbody").addEventListener("dblclick",e=>{
+  const el=e.target.closest(".col");if(!el||e.target.closest(".blk"))return;
+  const r=el.getBoundingClientRect(),cfg=calCols[+el.dataset.ci];
+  const m=Math.max(540,Math.min(1140,Math.round((540+(e.clientY-r.top)/1.6)/30)*30));
+  openBooking(null,{date:cfg.date,start:m,pro:cfg.tech?cfg.tech.n:""});
+});
+
+/* ---- booking editor (new or existing) ---- */
+let editing=null,bsel=new Set();
+function svcSummary(){
+  const ids=[...bsel],mins=ids.reduce((a,i)=>a+svc(i).d,0),tot=ids.reduce((a,i)=>a+svc(i).p,0);
+  $("#bsum").textContent=ids.length?`${ids.length} service${ids.length===1?"":"s"} · ${mins} min · ${money(tot)}`:"No services chosen yet.";
+}
+function renderSvcList(){
+  const q=$("#bsf").value.trim().toLowerCase();let h="";
+  CATS.filter(c=>c!=="All").forEach(c=>{
+    const items=SERVICES.filter(x=>x.c===c&&(!q||x.n.toLowerCase().includes(q)));
+    if(!items.length)return;
+    h+=`<h4>${esc(c)}</h4>`+items.map(x=>`<label class="sli"><input type="checkbox" data-sid="${x.id}" ${bsel.has(x.id)?"checked":""}>${esc(x.n)}<span>${esc(price(x))} · ${x.d}m</span></label>`).join("");
+  });
+  $("#bsl").innerHTML=h||'<div class="note">No matching services.</div>';svcSummary();
+}
+$("#bsf").addEventListener("input",renderSvcList);
+$("#bsl").addEventListener("change",e=>{
+  const c=e.target.closest("[data-sid]");if(!c)return;
+  c.checked?bsel.add(+c.dataset.sid):bsel.delete(+c.dataset.sid);
+  $("#bdu").value=Math.max(30,[...bsel].reduce((a,i)=>a+svc(i).d,0));svcSummary();
+});
+function openBooking(b,pref){
+  editing=b||null;pref=pref||{};
+  $("#bmt").textContent=b?"Edit booking":"New booking";$("#berr").textContent="";$("#bdel").hidden=!b;$("#bsf").value="";
+  const d=b||{name:"",phone:"",notes:"",date:pref.date||TODAY,start:pref.start==null?600:pref.start,dur:30,pro:pref.pro||"",status:"Confirmed",ids:[]};
+  $("#bnm").value=d.name;$("#bph").value=d.phone||"";$("#bnt").value=d.notes||"";
+  $("#bdt").value=ymd(d.date);$("#btm").value=hhmm(d.start);$("#bdu").value=d.dur;
+  $("#btc").innerHTML='<option value="">Unassigned</option>'+techs.filter(t=>!t.left||t.n===d.pro).map(t=>`<option value="${esc(t.n)}">${esc(t.n)}</option>`).join("");
+  $("#btc").value=d.pro;$("#bst").value=d.status;
+  bsel=new Set(d.ids);renderSvcList();$("#bmodal").hidden=false;$("#bnm").focus();
+}
+function closeBooking(){$("#bmodal").hidden=true;editing=null}
+$("#bclose").onclick=closeBooking;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#bmodal").hidden)closeBooking()});
+$("#bmodal").addEventListener("click",e=>{if(e.target.id==="bmodal")closeBooking()});
+$("#newB").onclick=()=>openBooking(null,{date:calMode==="tech"?dayView:undefined});$("#newB2").onclick=()=>openBooking(null);
+document.addEventListener("click",e=>{const ed=e.target.closest("[data-edit]");if(ed){const b=bookings.find(x=>x.id===ed.dataset.edit);if(b)openBooking(b)}});
+$("#bform").onsubmit=async e=>{
+  e.preventDefault();const err=$("#berr");err.textContent="";
+  const name=$("#bnm").value.trim(),dt=$("#bdt").value,tm=$("#btm").value,dur=+$("#bdu").value;
+  if(!name||!dt||!tm||!(dur>=10)){err.textContent="Name, date, time and length are required.";return}
+  if(!bsel.size){err.textContent="Choose at least one service.";return}
+  const [hh,mm]=tm.split(":").map(Number),start=hh*60+mm,date=parseDay(dt);
+  const tech=techs.find(t=>t.n===$("#btc").value)||null;
+  const status=$("#bst").value.toLowerCase().replace(" ","_");
+  const probe=editing||{id:"new"};
+  const msg=!["cancelled","no_show"].includes(status)?conflict(probe,date,start,dur,tech):"";
+  if(msg&&!confirm(msg+" Save anyway?"))return;
+  const sIso=etToISO(date,start),eIso=new Date(new Date(sIso).getTime()+dur*60000).toISOString();
+  const row={client_name:name,staff_id:tech?tech.id:null,starts_at:sIso,ends_at:eIso,status,notes:$("#bnt").value.trim()||null};
+  if(status==="cancelled"){if(!editing||editing.status!=="Cancelled")row.cancelled_at=new Date().toISOString()}else row.cancelled_at=null;
+  const btn=$("#bsave");btn.disabled=true;
+  const fail=m=>{err.textContent=m;btn.disabled=false};
+  const phone=$("#bph").value.trim()||null;
+  const rows=id=>[...bsel].map(sid=>({booking_id:id,service_id:sid,price_cents:Math.round(svc(sid).p*100),duration_min:svc(sid).d}));
+  if(!editing){
+    const {data,error}=await sb.from("bookings").insert(row).select("id").single();
+    if(error||!data)return fail("Could not save. Please try again.");
+    const r1=await sb.from("booking_services").insert(rows(data.id));
+    const r2=await sb.from("booking_contacts").insert({booking_id:data.id,phone});
+    if(r1.error||r2.error){await sb.from("booking_services").delete().eq("booking_id",data.id);await sb.from("booking_contacts").delete().eq("booking_id",data.id);await sb.from("bookings").delete().eq("id",data.id);return fail("Could not save the services or phone. Nothing was created.")}
+  }else{
+    const id=editing.id;
+    const u=await sb.from("bookings").update(row).eq("id",id).select("id");
+    if(u.error||!u.data||!u.data.length)return fail("Could not save. Please try again.");
+    const c=await sb.from("booking_contacts").upsert({booking_id:id,phone},{onConflict:"booking_id"});
+    const up=await sb.from("booking_services").upsert(rows(id),{onConflict:"booking_id,service_id",ignoreDuplicates:true});
+    const del=await sb.from("booking_services").delete().eq("booking_id",id).not("service_id","in","("+[...bsel].join(",")+")");
+    if(c.error||up.error||del.error)return fail("Some details could not be saved. Please try again.");
+  }
+  btn.disabled=false;closeBooking();toast("Saved.");await loadOwner();
+};
+$("#bdel").onclick=async()=>{
+  if(!editing||!confirm("Delete "+editing.name+"'s booking for good? To keep a record, set the status to Cancelled instead."))return;
+  const id=editing.id;
+  const a=await sb.from("booking_services").delete().eq("booking_id",id);
+  const b=await sb.from("booking_contacts").delete().eq("booking_id",id);
+  const c=await sb.from("bookings").delete().eq("id",id).select("id");
+  if(a.error||b.error||c.error||!c.data||!c.data.length){toast("Could not delete. Set the status to Cancelled instead.");await loadOwner();return}
+  closeBooking();toast("Booking deleted.");await loadOwner();
+};
 
 /* gallery slider: infinite loop (3 copies of the set, silently re-centered when idle); centered photo is largest */
 (function(){
