@@ -98,6 +98,11 @@ body.dev .screen{border-radius:16px;border:1px solid var(--silver);box-shadow:0 
 .sum div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px}
 .sum .tot{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-weight:700}
 .note{font-size:12px;color:var(--steel);line-height:1.5;margin-top:10px}
+.cmodal{position:fixed;inset:0;background:rgba(35,38,43,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
+.cmodal[hidden]{display:none}
+.cbox{background:#fff;border-radius:20px;padding:26px 22px;max-width:380px;width:100%;text-align:center;max-height:90vh;overflow:auto}
+.ccheck{width:52px;height:52px;border-radius:50%;background:var(--gold);color:#fff;font-size:28px;line-height:52px;margin:0 auto 10px}
+.csum{background:var(--mist);border-radius:14px;padding:12px;font-size:13.5px;line-height:1.6;text-align:left;margin:12px 0}
 .ok{background:var(--mist);border-radius:14px;padding:14px;font-size:13.5px;line-height:1.5;margin-top:12px}
 .sfoot{margin-top:64px;border-top:1px solid var(--line);padding:26px var(--pr) calc(26px + var(--sab)) var(--pl);display:flex;justify-content:space-between;font-size:12px;color:var(--steel)}
 
@@ -377,8 +382,9 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
           <div class="field"><label for="wph">Phone</label><input id="wph" inputmode="tel" autocomplete="tel"></div>
           <div class="field"><label for="wpro">Professional</label><select id="wpro"><option>Any professional</option></select></div>
           <div style="margin-top:16px"><button class="btn" id="wconfirm" style="width:100%">Request booking</button></div>
-          <div class="note">Preview only. Nothing is charged. Requests appear in the Owner back end tab.</div>
+          <div class="note">No payment is taken online. We will confirm your appointment by phone or text.</div>
           <div class="ok" id="wok" hidden></div>
+          <div class="cmodal" id="cmodal" hidden role="dialog" aria-modal="true" aria-labelledby="cmt"><div class="cbox"><div class="ccheck">&#10003;</div><h3 id="cmt">Request received</h3><p id="cmsg"></p><div class="csum" id="csum"></div><p class="note">We will contact you to confirm your appointment. Need to change it? Call 410-571-8511.</p><button class="btn" id="cdone" style="width:100%">Done</button></div></div>
         </div>
       </div>
     </div>
@@ -712,12 +718,15 @@ function assignTech(){
   return t?t.n:"Any professional";
 }
 $("#wpro").addEventListener("change",()=>{w.time=null;wTimes();wSum()});
+$("#cdone").onclick=()=>{$("#cmodal").hidden=true;$("#wnm").value="";$("#wph").value=""};
 $("#wconfirm").onclick=()=>{
   if(!w.cart.size||w.time==null)return;
   const name=$("#wnm").value.trim()||"New client";
   bookings.push({id:nextId++,name,ids:[...w.cart],date:w.date,start:w.time,dur:wMins(),pro:assignTech(),status:"Pending",phone:$("#wph").value.trim()});
-  const ok=$("#wok");ok.hidden=false;
-  ok.textContent="Thanks, "+name+". We received your request for "+fmtD(w.date)+" at "+fmtT(w.time)+". Open the Owner back end tab to see it arrive as a pending booking.";
+  const names=[...w.cart].map(id=>svc(id).n||svc(id).name).join(", ");
+  $("#cmsg").textContent="Thank you, "+name+".";
+  $("#csum").innerHTML="<b>"+fmtD(w.date)+" at "+fmtT(w.time)+"</b><br>"+names+"<br>With "+assignTech();
+  $("#cmodal").hidden=false;
   w.cart.clear();w.time=null;wGrid();wSum();wTimes();
 };
 
