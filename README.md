@@ -27,3 +27,11 @@ Live preview: https://avdyle.github.io/elite-nail-spa-site/
 
 - Owner calendar: drag a booking to move it (week view changes day/time, "By technician" view also changes technician). Click a booking to edit name, phone, notes, services, length, technician and status, or delete it. Double-click an empty spot to add one. Notes are shown on the calendar blocks and in the list under the calendar.
 - Customers can leave an optional note on the booking form. Run migrations in `supabase/migrations/` in order.
+
+## What the owner can edit without code
+Everything below is edited in the Owner back end after Staff login and is stored in Supabase (migration `20261223040000_owner_settings.sql`):
+- **Services tab:** add, edit, hide, reorder or delete services (name, category, price, price label, length, description). New categories appear on the website automatically.
+- **Site & hours tab:** business name, phone, email, address, homepage headline and text, about text, opening hours for each weekday, closed dates (holidays), the date booking opens, and how many days ahead customers can book.
+- **Technicians tab:** add, rename, block off, or mark technicians as no longer working.
+- **Calendar and Bookings:** drag to move, edit everything about a booking, add or delete bookings.
+The public site and the booking functions read the same tables, so a change applies to both. Photos are still files in `photos/` (editing them from the dashboard needs Supabase Storage, a possible next step).

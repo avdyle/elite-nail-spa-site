@@ -361,6 +361,14 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
 <div class="field"><label for="bsf">Services</label><input id="bsf" placeholder="Search services"><div class="slist" id="bsl"></div><div class="note" id="bsum"></div></div>
 <div class="note" id="berr" role="alert" style="color:var(--bad);min-height:16px"></div>
 <div class="brow"><button class="btn" type="submit" id="bsave">Save</button><button class="mini" type="button" id="bclose">Close</button><button class="mini" type="button" id="bdel" style="color:var(--bad)">Delete booking</button></div></form></div>
+<div class="cmodal" id="smodal" hidden role="dialog" aria-modal="true" aria-labelledby="smt"><form class="cbox bbox" id="sform"><h3 id="smt" style="text-align:center">Service</h3>
+<div class="bgrid"><div class="field"><label for="svN">Name</label><input id="svN" maxlength="120" required></div><div class="field"><label for="svC">Category</label><input id="svC" list="svCats" maxlength="60" required><datalist id="svCats"></datalist></div>
+<div class="field"><label for="svP">Price ($)</label><input id="svP" type="number" min="0" step="0.01" required></div><div class="field"><label for="svL">Price label (optional, like $50+)</label><input id="svL" maxlength="40"></div>
+<div class="field"><label for="svD">Length (minutes)</label><input id="svD" type="number" min="5" max="480" step="5" required></div><div class="field"><label class="sli" style="margin-top:22px"><input type="checkbox" id="svM"> Show the length on the website</label></div></div>
+<div class="field"><label for="svT">Description (optional)</label><textarea id="svT" rows="3" maxlength="600"></textarea></div>
+<label class="sli"><input type="checkbox" id="svA"> Shown on the website</label>
+<div class="note" id="serr" role="alert" style="color:var(--bad);min-height:16px"></div>
+<div class="brow"><button class="btn" type="submit" id="ssave">Save</button><button class="mini" type="button" id="sclose">Close</button><button class="mini" type="button" id="sdel" style="color:var(--bad)">Delete service</button></div></form></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>if(/[?&]frame=iphone/.test(location.search))document.documentElement.style.cssText+=";--sat:59px;--sab:34px"</script>
 </head>
@@ -392,12 +400,12 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
         <g transform="translate(46,176) rotate(46)" opacity=".85"><path d="M0 0 C10 -15 30 -15 40 0 C30 15 10 15 0 0Z"/></g></g>
       </svg>
       <div>
-        <div class="eyebrow">Nail spa · 167 Jennifer Rd, Annapolis</div>
-        <h1>Clean, quiet, beautifully finished.</h1>
-        <p>Manicures, pedicures and gel work. Pick your services, choose a time, and you are booked in under a minute.</p>
+        <div class="eyebrow" id="heroEyebrow">Nail spa · 167 Jennifer Rd, Annapolis</div>
+        <h1 id="heroTitle">Clean, quiet, beautifully finished.</h1>
+        <p id="heroText">Manicures, pedicures and gel work. Pick your services, choose a time, and you are booked in under a minute.</p>
         <button class="btn" data-jump="book">Book an appointment</button>
       </div>
-      <div class="panel"><b>Hours</b>Mon to Fri 9:00 AM to 7:30 PM<br>Sat 9:00 AM to 7:00 PM<br>Sun 9:00 AM to 5:00 PM<br><b style="margin-top:12px">Location</b>167 Jennifer Rd<br>Annapolis, MD 21401<br>410-571-8511</div>
+      <div class="panel" id="heroPanel"><b>Hours</b>Mon to Fri 9:00 AM to 7:30 PM<br>Sat 9:00 AM to 7:00 PM<br>Sun 9:00 AM to 5:00 PM<br><b style="margin-top:12px">Location</b>167 Jennifer Rd<br>Annapolis, MD 21401<br>410-571-8511</div>
     </div>
 
     <div class="sec" data-home id="services">
@@ -445,8 +453,8 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
     <div class="sec" data-home id="about">
       <div>
           <h2>About us</h2>
-          <p class="body">Family-owned and proudly serving Annapolis since 2012 at 167-K Jennifer Road. We created a welcoming space where clients feel valued, relaxed and pampered.</p>
-          <p class="body">Cleanliness and comfort come first, with thoroughly sanitized tools and a peaceful spa setting. Our close-knit team takes pride in precise nail care and sincere service, and many clients return for the people as much as the nails.</p>
+          <p class="body" id="about1">Family-owned and proudly serving Annapolis since 2012 at 167-K Jennifer Road. We created a welcoming space where clients feel valued, relaxed and pampered.</p>
+          <p class="body" id="about2">Cleanliness and comfort come first, with thoroughly sanitized tools and a peaceful spa setting. Our close-knit team takes pride in precise nail care and sincere service, and many clients return for the people as much as the nails.</p>
       </div>
     </div>
 
@@ -470,14 +478,14 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
       <h2>Hours and location</h2>
       <div class="two-col" style="margin-top:18px">
         <div class="panelbox2">
-          <table class="hrs"><tbody>
+          <table class="hrs"><tbody id="hrsBody">
             <tr><td>Monday</td><td>9:00 AM to 7:30 PM</td></tr><tr><td>Tuesday</td><td>9:00 AM to 7:30 PM</td></tr><tr><td>Wednesday</td><td>9:00 AM to 7:30 PM</td></tr><tr><td>Thursday</td><td>9:00 AM to 7:30 PM</td></tr><tr><td>Friday</td><td>9:00 AM to 7:30 PM</td></tr><tr><td>Saturday</td><td>9:00 AM to 7:00 PM</td></tr><tr><td>Sunday</td><td>9:00 AM to 5:00 PM</td></tr>
           </tbody></table>
         </div>
         <div class="panelbox2">
           <div class="eyebrow">Find us</div>
-          <p class="body" style="margin-top:10px">167 Jennifer Rd<br>Annapolis, MD 21401<br>410-571-8511</p>
-          <a class="btn" style="margin-top:6px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=167+Jennifer+Rd+Annapolis+MD+21401">Get directions</a>
+          <p class="body" style="margin-top:10px" id="findUs">167 Jennifer Rd<br>Annapolis, MD 21401<br>410-571-8511</p>
+          <a class="btn" id="mapsLink" style="margin-top:6px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=167+Jennifer+Rd+Annapolis+MD+21401">Get directions</a>
         </div>
       </div>
     </div>
@@ -510,7 +518,7 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
         </form>
       </div>
     </div>
-    <div class="sfoot"><span>© Elite Nail &amp; Spa</span><span><a class="tl" href="#careers">Careers</a> · <a class="tl" href="#" id="loginLink">Staff login</a> · Terms · Privacy Policy</span></div>
+    <div class="sfoot"><span id="footName">© Elite Nail &amp; Spa</span><span><a class="tl" href="#careers">Careers</a> · <a class="tl" href="#" id="loginLink">Staff login</a> · Terms · Privacy Policy</span></div>
   </div>
 </div>
 
@@ -524,6 +532,7 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
       <button data-adm="bookings"><span class="l">Bookings</span><span class="badge" id="pendBadge">0</span></button>
       <button data-adm="techs"><span class="l">Technicians</span></button>
       <button data-adm="services"><span class="l">Services</span></button>
+      <button data-adm="site"><span class="l">Site &amp; hours</span></button>
       <div class="me">Live data<br><button class="mini" id="signout" type="button" style="margin-top:8px">Sign out</button></div>
     </aside>
     <div class="main noscroll" id="adminScroll">
@@ -551,12 +560,38 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
 
       <section class="adm" id="a-techs">
         <div class="head"><div><h2>Technicians</h2><p>Block a technician off for time off, or mark them as no longer working. Customers can't book them while blocked.</p></div></div>
+        <form class="panelbox mrow" id="newTech" style="margin-bottom:12px"><input id="ntName" placeholder="New technician name" maxlength="60" required style="flex:1;min-width:140px"><button class="btn" type="submit" style="padding:8px 16px;font-size:12.5px">Add technician</button></form>
         <div id="techList"></div>
       </section>
 
       <section class="adm" id="a-services">
-        <div class="head"><div><h2>Services</h2><p>Turn a service off to hide it from the website.</p></div></div>
-        <div class="panelbox"><table><thead><tr><th>Service</th><th>Category</th><th>From</th><th>Time</th><th>Shown</th></tr></thead><tbody id="stable"></tbody></table></div>
+        <div class="head"><div><h2>Services</h2><p>Add, edit or hide services. Changes show on the website right away.</p></div><div class="actions"><button class="btn" id="newS" style="padding:8px 16px;font-size:12.5px">Add service</button></div></div>
+        <div class="panelbox"><table><thead><tr><th>Service</th><th>Category</th><th>Price</th><th>Time</th><th>Shown</th><th></th></tr></thead><tbody id="stable"></tbody></table></div>
+      </section>
+
+      <section class="adm" id="a-site">
+        <div class="head"><div><h2>Site &amp; hours</h2><p>Change what customers see. Saved changes appear on the website right away.</p></div></div>
+        <form class="panelbox" id="siteForm"><h3>Business info and homepage text</h3>
+          <div class="bgrid"><div class="field"><label for="sName">Business name</label><input id="sName" maxlength="120"></div><div class="field"><label for="sPhone">Phone</label><input id="sPhone" maxlength="40"></div>
+          <div class="field"><label for="sEmail">Email</label><input id="sEmail" type="email" maxlength="160"></div><div class="field"><label for="sAddr1">Street address</label><input id="sAddr1" maxlength="160"></div>
+          <div class="field"><label for="sAddr2">City, state, zip</label><input id="sAddr2" maxlength="160"></div><div class="field"><label for="sEye">Small line above the headline</label><input id="sEye" maxlength="160"></div></div>
+          <div class="field"><label for="sTitle">Main headline</label><input id="sTitle" maxlength="160"></div>
+          <div class="field"><label for="sHero">Text under the headline</label><textarea id="sHero" rows="2" maxlength="600"></textarea></div>
+          <div class="field"><label for="sAbout1">About us, first paragraph</label><textarea id="sAbout1" rows="3" maxlength="1200"></textarea></div>
+          <div class="field"><label for="sAbout2">About us, second paragraph</label><textarea id="sAbout2" rows="3" maxlength="1200"></textarea></div>
+          <h3 style="margin-top:14px">Booking rules</h3>
+          <div class="bgrid"><div class="field"><label for="sOpens">Customers can book from</label><input id="sOpens" type="date"></div><div class="field"><label for="sMaxd">How many days ahead (1 to 730)</label><input id="sMaxd" type="number" min="1" max="730"></div></div>
+          <div class="note" id="siteErr" role="alert" style="color:var(--bad);min-height:16px"></div>
+          <div class="brow"><button class="btn" type="submit" style="flex:none;padding:10px 22px">Save changes</button></div>
+        </form>
+        <form class="panelbox" id="hoursForm" style="margin-top:16px"><h3>Opening hours</h3><div id="hoursRows"></div>
+          <p class="note">Booking times run in 30-minute steps. Hours can be set between 8:00 AM and 9:00 PM.</p>
+          <div class="note" id="hoursErr" role="alert" style="color:var(--bad);min-height:16px"></div>
+          <div class="brow"><button class="btn" type="submit" style="flex:none;padding:10px 22px">Save hours</button></div>
+        </form>
+        <div class="panelbox" style="margin-top:16px"><h3>Closed dates (holidays and days off)</h3><div id="closureList"></div>
+          <form class="mrow" id="closureForm" style="margin-top:10px;flex-wrap:wrap"><input type="date" id="cDate" required style="width:auto"><input id="cWhy" placeholder="Reason (optional)" maxlength="200" style="flex:1;min-width:140px"><button class="btn" type="submit" style="padding:8px 16px;font-size:12.5px">Close this date</button></form>
+          <p class="note">Customers cannot book a closed date.</p></div>
       </section>
     </div>
   </div>
@@ -662,8 +697,12 @@ const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MONTHS=["Jan","Feb","Mar"
 const day0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
 const TODAY=day0(new Date());
 const addDays=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return day0(d)};
-const closed=t=>false;
-const hrs=t=>{const g=new Date(t).getDay();return g===0?[540,1020]:g===6?[540,1140]:[540,1170]};
+const CLOSED=new Set();
+let HOURS={0:{o:540,c:1020,x:false},1:{o:540,c:1170,x:false},2:{o:540,c:1170,x:false},3:{o:540,c:1170,x:false},4:{o:540,c:1170,x:false},5:{o:540,c:1170,x:false},6:{o:540,c:1140,x:false}};
+let SET={},MAXD=365;
+const dayClosed=t=>{const h=HOURS[new Date(t).getDay()];return !!(h&&h.x)||CLOSED.has(ymd(t))};
+const closed=dayClosed;
+const hrs=t=>{const h=HOURS[new Date(t).getDay()];return h?[h.o,h.c]:[540,1170]};
 const fmtT=m=>{const h=Math.floor(m/60),mm=m%60;return (h>12?h-12:h)+":"+String(mm).padStart(2,"0")+(h>=12?" PM":" AM")};
 const fmtD=t=>{const d=new Date(t);return DAYS[d.getDay()]+", "+MONTHS[d.getMonth()]+" "+d.getDate()};
 const money=n=>"$"+n;
@@ -683,8 +722,8 @@ const techAvail=(t,date)=>!t.left&&!techOff(t,date);
 const busyList=()=>isOwner?bookings.filter(b=>!b.test):pubBusy;
 const techBusy=(t,date,m,len)=>busyList().some(b=>b.pro===t.n&&b.date===date&&b.status!=="Cancelled"&&b.start<m+len&&m<b.start+b.dur);
 const parseDay=v=>{const [y,m,d]=v.split("-").map(Number);return new Date(y,m-1,d).getTime()};
-const bSvc=b=>b.ids.map(i=>svc(i).n).join(", ");
-const bTot=b=>b.total!=null?b.total:b.ids.reduce((a,i)=>a+svc(i).p,0);
+const bSvc=b=>b.ids.map(i=>svc(i)?svc(i).n:"(removed service)").join(", ");
+const bTot=b=>b.total!=null?b.total:b.ids.reduce((a,i)=>a+(svc(i)?svc(i).p:0),0);
 
 /* ---- screen switch ---- */
 const sb=window.supabase.createClient("https://cgbelaxafuusrzyygrck.supabase.co","sb_publishable__XZj44kF9eJjX5Q79x9Dow_eylvr5iS");
@@ -700,26 +739,74 @@ async function loadAvail(date){
   data.busy.forEach(b=>pubBusy.push({date,start:b.start_min,dur:b.end_min-b.start_min,pro:byId.get(b.staff_id)||"",status:"Confirmed"}));
   return true;
 }
-function applyServices(rows,all){
-  const m=new Map(rows.map(r=>[r.id,r]));
-  SERVICES.forEach(s=>{const r=m.get(s.id);if(r){s.on=!!r.active;s.p=r.price_cents/100;s.d=r.duration_min}else if(all)s.on=false});
+function setServices(rows){
+  const mapped=rows.slice().sort((a,b)=>(a.sort-b.sort)||(a.id-b.id)).map(r=>({id:r.id,n:r.name,c:r.category,p:r.price_cents/100,d:r.duration_min,l:r.price_label||undefined,t:r.description||undefined,m:!!r.duration_confirmed,on:!!r.active,sort:r.sort}));
+  SERVICES.splice(0,SERVICES.length,...mapped);
+  const cats=[];SERVICES.forEach(x=>{if(!cats.includes(x.c))cats.push(x.c)});
+  CATS.splice(0,CATS.length,"All",...cats);
+  if(!CATS.includes(w.cat))w.cat=cats[0]||"All";
+  [...w.cart].forEach(id=>{const x=svc(id);if(!x||!x.on)w.cart.delete(id)});
 }
+const SVC_COLS="id,category,name,description,price_cents,price_label,duration_min,duration_confirmed,active,sort";
 async function loadServices(){
-  const {data,error}=await sb.from("services").select("id,price_cents,duration_min,active");
+  const {data,error}=await sb.from("services").select(SVC_COLS);
   if(error||!data||!data.length)return;
-  applyServices(data,true);wGrid();wSum();wTimes();if(isOwner)renderAdmin();
+  setServices(data);wCats();wGrid();wSum();wTimes();if(isOwner)renderAdmin();
+}
+const DNAMES=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],DSHORT=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function hourGroups(){
+  const out=[];
+  [1,2,3,4,5,6,0].forEach(d=>{
+    const h=HOURS[d],text=h.x?"Closed":fmtT(h.o)+" to "+fmtT(h.c),last=out[out.length-1];
+    if(last&&last.text===text)last.to=d;else out.push({from:d,to:d,text});
+  });
+  return out.map(g=>({label:g.from===g.to?DSHORT[g.from]:DSHORT[g.from]+" to "+DSHORT[g.to],text:g.text}));
+}
+function renderHours(){
+  const addrParts=[SET.address_line1,SET.address_line2].filter(Boolean);
+  const addr=addrParts.map(esc).join("<br>"),ph=SET.phone?"<br>"+esc(SET.phone):"";
+  $("#heroPanel").innerHTML="<b>Hours</b>"+hourGroups().map(g=>esc(g.label)+" "+esc(g.text)).join("<br>")+'<br><b style="margin-top:12px">Location</b>'+addr+ph;
+  $("#hrsBody").innerHTML=[1,2,3,4,5,6,0].map(d=>{const h=HOURS[d];return `<tr><td>${DNAMES[d]}</td><td>${h.x?"Closed":esc(fmtT(h.o)+" to "+fmtT(h.c))}</td></tr>`}).join("");
+  $("#findUs").innerHTML=addr+ph;
+  $("#mapsLink").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(addrParts.join(" "));
+}
+function applySettings(st){
+  SET=st;
+  const T=(id,v)=>{const e=document.getElementById(id);if(e&&v)e.textContent=v};
+  T("heroEyebrow",st.hero_eyebrow);T("heroTitle",st.hero_title);T("heroText",st.hero_text);T("about1",st.about_1);T("about2",st.about_2);
+  if(st.business_name)T("footName","© "+st.business_name);
+  MAXD=st.max_days_ahead||365;BOOKMIN=Math.max(TODAY,parseDay(st.booking_opens_on));
+}
+function refreshBooking(){
+  Object.keys(availOk).forEach(k=>delete availOk[k]);
+  w.month=null;w.time=null;w.date=firstOpenFrom(Math.max(w.date||0,BOOKMIN));
+  renderHours();wDates();wSum();
+}
+async function loadSite(){
+  const [st,hr,cl]=await Promise.all([
+    sb.from("site_settings").select("*").eq("id",1).maybeSingle(),
+    sb.from("business_hours").select("dow,open_min,close_min,closed"),
+    sb.rpc("closed_dates",{p_from:ymd(TODAY),p_to:ymd(addDays(TODAY,400))})]);
+  if(hr.data&&hr.data.length)hr.data.forEach(r=>{HOURS[r.dow]={o:r.open_min,c:r.close_min,x:r.closed}});
+  if(!cl.error&&Array.isArray(cl.data)){CLOSED.clear();cl.data.forEach(d=>CLOSED.add(d))}
+  if(st.data)applySettings(st.data);
+  refreshBooking();
 }
 const ST={pending:"Pending",confirmed:"Confirmed",cancelled:"Cancelled",completed:"Completed",no_show:"No show"};
 const etParts=iso=>{const p={};new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(new Date(iso)).forEach(x=>p[x.type]=x.value);return {date:new Date(+p.year,+p.month-1,+p.day).getTime(),min:(+p.hour)*60+(+p.minute)}};
-let ownerTimer=null;
+let ownerTimer=null,siteLoaded=false;const CLOSURES=[];
 async function loadOwner(){
-  const [bk,st,to,sv]=await Promise.all([
+  const [bk,st,to,sv,cs,ss,bh]=await Promise.all([
     sb.from("bookings").select("id,client_name,staff_id,notes,starts_at,ends_at,status,is_test,created_at,booking_services(service_id,price_cents),booking_contacts(phone,email)").order("created_at",{ascending:true}).limit(2000),
     sb.from("staff").select("id,name,role,bookable,active").order("id"),
     sb.from("time_off").select("id,staff_id,starts_on,ends_on"),
-    sb.from("services").select("id,price_cents,duration_min,active")]);
-  if(bk.error||st.error||to.error||sv.error){toast("Could not load your data. Check your connection and try again.");return}
-  applyServices(sv.data,false);
+    sb.from("services").select(SVC_COLS),sb.from("closures").select("on_date,reason").order("on_date"),sb.from("site_settings").select("*").eq("id",1).maybeSingle(),sb.from("business_hours").select("dow,open_min,close_min,closed")]);
+  if(bk.error||st.error||to.error||sv.error||cs.error||ss.error||bh.error){toast("Could not load your data. Check your connection and try again.");return}
+  setServices(sv.data);wCats();
+  CLOSURES.splice(0,CLOSURES.length,...cs.data);CLOSED.clear();cs.data.forEach(c=>CLOSED.add(c.on_date));
+  if(bh.data)bh.data.forEach(r=>{HOURS[r.dow]={o:r.open_min,c:r.close_min,x:r.closed}});
+  if(ss.data){applySettings(ss.data);refreshBooking()}
+  if(!siteLoaded){siteLoaded=true;renderSite()}
   const names=new Map(st.data.map(x=>[x.id,x.name]));
   techs.splice(0,techs.length,...st.data.filter(x=>x.bookable).map(x=>({id:x.id,n:x.name,left:!x.active,off:to.data.filter(r=>r.staff_id===x.id).map(r=>({id:r.id,from:parseDay(r.starts_on),to:parseDay(r.ends_on)}))})));
   bookings.splice(0,bookings.length,...bk.data.map(b=>{
@@ -731,7 +818,7 @@ async function loadOwner(){
 }
 async function startOwner(){
   isOwner=true;await loadOwner();
-  if(!ownerTimer)ownerTimer=setInterval(()=>{if(document.visibilityState==="visible"&&!drag&&$("#bmodal").hidden)loadOwner()},60000);
+  if(!ownerTimer)ownerTimer=setInterval(()=>{if(document.visibilityState==="visible"&&!drag&&!document.querySelector(".cmodal:not([hidden])"))loadOwner()},60000);
 }
 $("#signout").onclick=async()=>{await sb.auth.signOut();location.reload()};
 function openLogin(){$("#lerr").style.color="var(--bad)";$("#lerr").textContent="";$("#lmodal").hidden=false;$("#lem").focus()}
@@ -777,21 +864,23 @@ document.querySelectorAll(".switch button").forEach(b=>b.onclick=()=>{
 
 /* ---- website ---- */
 const w={cat:"Manicures",cart:new Set(),open:new Set(),date:null,time:null};
-function wCats(){$("#wcats").innerHTML=CATS.map(c=>`<button class="chip ${c===w.cat?"on":""}" data-wc="${c}">${c}</button>`).join("")}
+function wCats(){$("#wcats").innerHTML=CATS.map(c=>`<button class="chip ${c===w.cat?"on":""}" data-wc="${esc(c)}">${esc(c)}</button>`).join("")}
 function wGrid(){
   $("#wgrid").innerHTML=SERVICES.filter(s=>s.on&&(w.cat==="All"||s.c===w.cat)).map(s=>{const sel=w.cart.has(s.id);
-   return `<div class="svc">${s.t?`<details class="more" data-sid="${s.id}"${w.open.has(s.id)?" open":""}><summary><h3>${s.n}</h3></summary><p>${s.t}</p></details>`:`<h3>${s.n}</h3>`}<div class="foot"><div class="pr"><span>${price(s)}</span>${s.m?`<small>${s.d} min</small>`:""}</div><button class="pill ${sel?"sel":""}" data-ws="${s.id}" aria-pressed="${sel}">${sel?"Selected":"Select"}</button></div></div>`}).join("");
+   return `<div class="svc">${s.t?`<details class="more" data-sid="${s.id}"${w.open.has(s.id)?" open":""}><summary><h3>${esc(s.n)}</h3></summary><p>${esc(s.t)}</p></details>`:`<h3>${esc(s.n)}</h3>`}<div class="foot"><div class="pr"><span>${esc(price(s))}</span>${s.m?`<small>${s.d} min</small>`:""}</div><button class="pill ${sel?"sel":""}" data-ws="${s.id}" aria-pressed="${sel}">${sel?"Selected":"Select"}</button></div></div>`}).join("");
 }
 const wMins=()=>[...w.cart].reduce((a,i)=>a+svc(i).d,0),wTot=()=>[...w.cart].reduce((a,i)=>a+svc(i).p,0);
 function wSum(){
   const ids=[...w.cart];
-  $("#wsum").innerHTML=ids.length?ids.map(i=>`<div><span>${svc(i).n}</span><span>${price(svc(i))}</span></div>`).join("")
+  $("#wsum").innerHTML=ids.length?ids.map(i=>`<div><span>${esc(svc(i).n)}</span><span>${esc(price(svc(i)))}</span></div>`).join("")
    +`<div><span>${w.date?fmtD(w.date):"Pick a date"}</span><span>${w.time!=null?fmtT(w.time):"Pick a time"}</span></div><div class="tot"><span>Total${ids.every(i=>svc(i).m)?`, ${wMins()} min`:""}</span><span>${money(wTot())}${plus(ids)}</span></div>`
    :`<div class="empty" style="color:var(--steel)">Select at least one service above.</div>`;
   $("#wconfirm").disabled=!(ids.length&&w.time!=null);
   $("#whint").textContent=!ids.length?"Select a service above to continue.":w.time==null?"Pick a date and a time to continue.":""
 }
-const BOOKMIN=Math.max(TODAY,new Date(2027,0,1).getTime());
+let BOOKMIN=Math.max(TODAY,new Date(2027,0,1).getTime());
+const dayBlocked=t=>t<BOOKMIN||t>addDays(TODAY,MAXD)||dayClosed(t);
+function firstOpenFrom(t){let d=t;for(let i=0;i<400&&dayBlocked(d);i++)d=addDays(d,1);return d}
 function stripTo(t,smooth){
   const st=$("#wstrip"),el=st.querySelector(`[data-wy="${t}"]`);if(!el)return;
   st.scrollTo({left:el.offsetLeft-st.offsetLeft,behavior:smooth?"smooth":"auto"});
@@ -801,7 +890,7 @@ function buildStrip(){
   let h="";
   for(let d=1;d<=dim;d++){
     const t=new Date(first.getFullYear(),first.getMonth(),d).getTime();
-    h+=`<button type="button" class="sd ${t===w.date?"on":""}" data-wy="${t}" ${t<BOOKMIN?"disabled":""} role="option" aria-selected="${t===w.date}" aria-label="${fmtD(t)}"><span>${DAYS[new Date(t).getDay()]}</span><b>${d}</b></button>`;
+    h+=`<button type="button" class="sd ${t===w.date?"on":""}" data-wy="${t}" ${dayBlocked(t)?"disabled":""} role="option" aria-selected="${t===w.date}" aria-label="${fmtD(t)}"><span>${DAYS[new Date(t).getDay()]}</span><b>${d}</b></button>`;
   }
   $("#wstrip").innerHTML=h;stripTo(w.date,false);
 }
@@ -809,8 +898,11 @@ function wDates(){
   const sel=document.getElementById("wmonth");
   if(!w.date)w.date=BOOKMIN;
   if(!w.month){const d=new Date(w.date);w.month=new Date(d.getFullYear(),d.getMonth(),1).getTime()}
-  if(!sel.options.length){
-    for(let i=0;i<12;i++){const m=new Date(2027,i,1);
+  const bd=new Date(BOOKMIN),baseKey=bd.getFullYear()*12+bd.getMonth()+":"+MAXD;
+  if(sel.dataset.base!==baseKey||!sel.options.length){
+    sel.innerHTML="";sel.dataset.base=baseKey;
+    const nm=Math.min(25,Math.ceil(MAXD/28)+1);
+    for(let i=0;i<nm;i++){const m=new Date(bd.getFullYear(),bd.getMonth()+i,1);
       const o=document.createElement("option");o.value=m.getTime();o.textContent=MONTHS_LONG[m.getMonth()]+" "+m.getFullYear();sel.appendChild(o)}
   }
   sel.value=String(w.month);
@@ -828,7 +920,7 @@ $("#wprev").onclick=()=>stripStep(-1);$("#wnext").onclick=()=>stripStep(1);
 document.getElementById("wmonth").addEventListener("change",e=>{
   w.month=+e.target.value;
   const first=new Date(w.month);
-  w.date=Math.max(BOOKMIN,new Date(first.getFullYear(),first.getMonth(),1).getTime());
+  w.date=firstOpenFrom(Math.max(BOOKMIN,new Date(first.getFullYear(),first.getMonth(),1).getTime()));
   w.time=null;wDates();wSum();
 });
 function wPro(){
@@ -841,6 +933,7 @@ function wTimes(){
   if(!isOwner&&!availOk[w.date]){availOk[w.date]="loading";loadAvail(w.date).then(ok=>{availOk[w.date]=ok?"done":null;if(ok)wTimes()})}
   const ready=isOwner||availOk[w.date]==="done";
   wPro();
+  if(dayClosed(w.date)){$("#wtimes").innerHTML='<div class="note">We are closed on this day. Please choose another date.</div>';return}
   const pro=$("#wpro").value,len=Math.max(30,wMins()||0);
   const pool=techs.filter(t=>techAvail(t,w.date)&&(pro==="Any professional"||t.n===pro));
   const out=[];const [h0,h1]=hrs(w.date);for(let m=h0;m<h1;m+=30)out.push(m);
@@ -857,7 +950,7 @@ document.addEventListener("click",e=>{
 });
 $("#wpro").addEventListener("change",()=>{w.time=null;wTimes();wSum()});
 $("#cdone").onclick=()=>{$("#cmodal").hidden=true;$("#wnm").value="";$("#wph").value="";$("#wnt").value=""};
-const BOOK_ERR={slot_taken:"Sorry, that time was just taken. Please pick another time.",invalid_phone:"Please enter a phone number we can reach you at.",invalid_name:"Please enter your name.",date_unavailable:"That date is not open for booking yet.",outside_hours:"That time is outside our opening hours.",in_the_past:"That time has already passed. Please pick another."};
+const BOOK_ERR={slot_taken:"Sorry, that time was just taken. Please pick another time.",invalid_phone:"Please enter a phone number we can reach you at.",invalid_name:"Please enter your name.",date_unavailable:"That date is not open for booking yet.",outside_hours:"That time is outside our opening hours.",in_the_past:"That time has already passed. Please pick another.",closed_day:"We are closed on that day. Please pick another date."};
 $("#wconfirm").onclick=async()=>{
   if(!w.cart.size||w.time==null)return;
   const name=$("#wnm").value.trim(),phone=$("#wph").value.trim(),err=$("#werr");err.textContent="";
@@ -886,7 +979,7 @@ let weekStart=(()=>{const d=new Date(TODAY);const off=(d.getDay()+6)%7;return ad
 document.querySelectorAll("[data-adm]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("[data-adm]").forEach(x=>x.classList.toggle("on",x===b));
   document.querySelectorAll(".adm").forEach(s=>s.classList.toggle("on",s.id==="a-"+b.dataset.adm));
-  renderAdmin();$("#adminScroll").scrollTop=0;
+  if(b.dataset.adm==="site")renderSite();renderAdmin();$("#adminScroll").scrollTop=0;
 });
 async function setStatus(id,st){
   const b=bookings.find(x=>x.id===id);if(!b)return;const v=st.toLowerCase().replace(" ","_");
@@ -908,7 +1001,7 @@ document.addEventListener("click",e=>{
 function bookingRow(b,showDate){
   const acts=b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`
     :b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:"";
-  return `<div class="item"><div class="time-col">${showDate?fmtD(b.date).replace(/^\w+, /,""):fmtT(b.start)}</div><div class="who"><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<span>${bSvc(b)}${showDate?" · "+fmtT(b.start):""}${b.phone?" · "+esc(b.phone):""}</span>${b.notes?`<span class="bn">Note: ${esc(b.notes)}</span>`:""}</div><span class="tag ${b.status}">${b.status}</span><div class="actions">${acts}<button class="mini" data-edit="${b.id}">Edit</button></div></div>`;
+  return `<div class="item"><div class="time-col">${showDate?fmtD(b.date).replace(/^\w+, /,""):fmtT(b.start)}</div><div class="who"><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<span>${esc(bSvc(b))}${showDate?" · "+fmtT(b.start):""}${b.phone?" · "+esc(b.phone):""}</span>${b.notes?`<span class="bn">Note: ${esc(b.notes)}</span>`:""}</div><span class="tag ${b.status}">${b.status}</span><div class="actions">${acts}<button class="mini" data-edit="${b.id}">Edit</button></div></div>`;
 }
 function fmtRange(r){return r.from===r.to?fmtD(r.from):fmtD(r.from)+" to "+fmtD(r.to)}
 function renderTechs(){
@@ -918,7 +1011,7 @@ function renderTechs(){
     const st=t.left?["Left","No longer working"]:offNow?["Off","Off today"]:["Working","Working"];
     const ranges=t.off.map((r,i)=>`<span class="rng">${fmtRange(r)}<button data-tact="del" data-tid="${t.id}" data-i="${i}" aria-label="Remove time off">×</button></span>`).join("");
     const add=t.left?"":`<div class="add"><label>From<input type="date" id="tf-${t.id}" min="${new Date(TODAY).toISOString().slice(0,10)}"></label><label>To<input type="date" id="tt-${t.id}"></label><button class="mini" data-tact="add" data-tid="${t.id}">Block off</button></div>`;
-    return `<div class="tech ${t.left?"gone":""}"><div class="top"><b>${esc(t.n)}</b><span class="tag ${st[0]}">${st[1]}</span><span class="sp"></span><button class="mini" data-tact="${t.left?"return":"left"}" data-tid="${t.id}">${t.left?"Add back":"No longer working"}</button></div>
+    return `<div class="tech ${t.left?"gone":""}"><div class="top"><b>${esc(t.n)}</b><span class="tag ${st[0]}">${st[1]}</span><span class="sp"></span><button class="mini" data-tact="rename" data-tid="${t.id}">Rename</button><button class="mini" data-tact="${t.left?"return":"left"}" data-tid="${t.id}">${t.left?"Add back":"No longer working"}</button></div>
       <div class="meta">${upcoming} upcoming booking${upcoming===1?"":"s"}${upcoming&&(t.left||t.off.length)?" · check these and reschedule if needed":""}</div>
       ${ranges?`<div class="ranges">${ranges}</div>`:""}${add}</div>`}).join("");
 }
@@ -932,6 +1025,13 @@ document.addEventListener("click",async e=>{
   const t=techs.find(x=>x.id===+b.dataset.tid),a=b.dataset.tact;
   if(a==="left"){if(!confirm(t.n+" will no longer be bookable. Continue?"))return;if(!await setActive(t,false))return}
   else if(a==="return"){if(!await setActive(t,true))return}
+  else if(a==="rename"){
+    const nn=(prompt("New name for "+t.n+":",t.n)||"").trim();if(!nn||nn===t.n)return;
+    if(techs.some(x=>x.id!==t.id&&x.n.toLowerCase()===nn.toLowerCase())){toast("A technician with that name already exists.");return}
+    const {data,error}=await sb.from("staff").update({name:nn}).eq("id",t.id).select("id");
+    if(error||!data||!data.length){toast("That change was not saved. Please try again.");return}
+    bookings.forEach(x=>{if(x.pro===t.n)x.pro=nn});t.n=nn;
+  }
   else if(a==="del"){
     const r=t.off[+b.dataset.i];
     const {data,error}=await sb.from("time_off").delete().eq("id",r.id).select("id");
@@ -962,10 +1062,11 @@ function renderAdmin(){
   $("#todayList").innerHTML=today.length?today.map(b=>bookingRow(b)).join(""):`<div class="empty">Nothing booked today.</div>`;
   $("#pendList").innerHTML=pend.length?pend.map(b=>bookingRow(b,true)).join(""):`<div class="empty">All caught up.</div>`;
   renderCal();
-  $("#btable").innerHTML=[...bookings].reverse().map(b=>`<tr><td><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<br><small>${esc(b.phone||"")}</small>${b.notes?`<br><small class="bn" style="color:var(--gold-deep)">Note: ${esc(b.notes)}</small>`:""}</td><td>${bSvc(b)}</td><td>${fmtD(b.date)}, ${fmtT(b.start)}</td><td>${money(bTot(b))}${plus(b.ids)}</td><td><span class="tag ${b.status}">${b.status}</span></td><td><div class="actions">${b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`:b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:""}<button class="mini" data-edit="${b.id}">Edit</button></div></td></tr>`).join("");
-  $("#stable").innerHTML=SERVICES.map(s=>`<tr><td><b>${s.n}</b></td><td>${s.c}</td><td>${price(s)}</td><td>${s.d} min</td><td><button class="tgl ${s.on?"on":""}" data-tg="${s.id}" role="switch" aria-checked="${s.on}" aria-label="Show ${s.n}"></button></td></tr>`).join("");
+  $("#btable").innerHTML=[...bookings].reverse().map(b=>`<tr><td><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<br><small>${esc(b.phone||"")}</small>${b.notes?`<br><small class="bn" style="color:var(--gold-deep)">Note: ${esc(b.notes)}</small>`:""}</td><td>${esc(bSvc(b))}</td><td>${fmtD(b.date)}, ${fmtT(b.start)}</td><td>${money(bTot(b))}${plus(b.ids)}</td><td><span class="tag ${b.status}">${b.status}</span></td><td><div class="actions">${b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`:b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:""}<button class="mini" data-edit="${b.id}">Edit</button></div></td></tr>`).join("");
+  $("#stable").innerHTML=SERVICES.map((s,i)=>`<tr><td><b>${esc(s.n)}</b>${s.t?`<br><small style="color:var(--steel)">${esc(s.t.length>70?s.t.slice(0,70)+"...":s.t)}</small>`:""}</td><td>${esc(s.c)}</td><td>${esc(price(s))}</td><td>${s.d} min</td><td><button class="tgl ${s.on?"on":""}" data-tg="${s.id}" role="switch" aria-checked="${s.on}" aria-label="Show ${esc(s.n)}"></button></td><td><div class="actions"><button class="mini" data-mv="${s.id}:-1" aria-label="Move up">&uarr;</button><button class="mini" data-mv="${s.id}:1" aria-label="Move down">&darr;</button><button class="mini" data-es="${s.id}">Edit</button></div></td></tr>`).join("");
 }
 /* ---- calendar: week or by-technician, drag to move, click to edit ---- */
+const CAL0=480,CAL1=1260;
 const TCOL=["#7d848e","#8a6a2b","#587566","#a2691a","#5b6f9c","#9c5b7a"];
 let calMode="week",dayView=TODAY,calCols=[],drag=null;
 const techColor=n=>{const i=techs.findIndex(t=>t.n===n);return TCOL[(i<0?0:i)%TCOL.length]};
@@ -976,7 +1077,7 @@ function etToISO(dateTs,min){const d=new Date(dateTs),wall=Date.UTC(d.getFullYea
 function blockHtml(b,n){
   const h=Math.max(b.dur*1.6-2,b.notes?68:44),sv=bSvc(b);
   const tip=[b.name,fmtT(b.start)+" to "+fmtT(b.start+b.dur),b.pro,sv,b.phone,b.notes?"Note: "+b.notes:""].filter(Boolean).join("\n");
-  return `<div class="blk ${esc(b.status.replace(" ",""))}" data-bid="${esc(b.id)}" style="top:${(b.start-540)*1.6}px;height:${h}px;left:calc(${b._l*100/n}% + 2px);width:calc(${100/n}% - 4px);border-left:4px solid ${techColor(b.pro)}" title="${esc(tip)}"><b>${esc(b.name)}${b.test?" (test)":""}</b>${fmtT(b.start)}${calMode==="week"&&b.pro?" · "+esc(b.pro):""}<span class="bs">${esc(sv)}</span>${b.notes?`<span class="bn">Note: ${esc(b.notes)}</span>`:""}</div>`;
+  return `<div class="blk ${esc(b.status.replace(" ",""))}" data-bid="${esc(b.id)}" style="top:${(b.start-CAL0)*1.6}px;height:${h}px;left:calc(${b._l*100/n}% + 2px);width:calc(${100/n}% - 4px);border-left:4px solid ${techColor(b.pro)}" title="${esc(tip)}"><b>${esc(b.name)}${b.test?" (test)":""}</b>${fmtT(b.start)}${calMode==="week"&&b.pro?" · "+esc(b.pro):""}<span class="bs">${esc(sv)}</span>${b.notes?`<span class="bn">Note: ${esc(b.notes)}</span>`:""}</div>`;
 }
 function renderCal(){
   let cols;
@@ -996,17 +1097,17 @@ function renderCal(){
   head.style.gridTemplateColumns=body.style.gridTemplateColumns=`56px repeat(${cols.length},minmax(${cw}px,1fr))`;
   head.style.minWidth=body.style.minWidth=(56+cols.length*cw)+"px";
   head.innerHTML="<div></div>"+cols.map(c=>`<div class="${c.cls}">${c.head}</div>`).join("");
-  let html='<div class="hours">';for(let h=9;h<20;h++){html+=`<div>${h>12?h-12:h} ${h>=12?"PM":"AM"}</div><div></div>`}html+="</div>";
+  let html='<div class="hours">';for(let h=8;h<21;h++){html+=`<div>${h>12?h-12:h} ${h>=12?"PM":"AM"}</div><div></div>`}html+="</div>";
   cols.forEach((c,ci)=>{
     const bs=[...c.items].sort((a,b)=>a.start-b.start);
     const lanes=[];bs.forEach(b=>{let l=lanes.findIndex(e=>e<=b.start);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=b.start+b.dur;b._l=l});
     const n=Math.max(1,lanes.length);
-    html+=`<div class="col ${calMode==="week"&&closed(c.date)?"closed":""}" data-ci="${ci}" style="height:${21*48}px">`+bs.map(b=>blockHtml(b,n)).join("")+`</div>`;
+    html+=`<div class="col ${calMode==="week"&&closed(c.date)?"closed":""}" data-ci="${ci}" style="height:${(CAL1-CAL0)*1.6}px">`+bs.map(b=>blockHtml(b,n)).join("")+`</div>`;
   });
   body.innerHTML=html;
   $("#cmWeek").classList.toggle("on",calMode==="week");$("#cmTech").classList.toggle("on",calMode==="tech");
   const list=cols.flatMap(c=>c.items).sort((a,b)=>a.date-b.date||a.start-b.start);
-  $("#calnotes").innerHTML=list.length?list.map(b=>`<div class="item"><div class="time-col">${esc(fmtD(b.date).replace(/^\w+, /,""))}<br>${fmtT(b.start)}</div><div class="who"><b>${esc(b.name)}${b.test?" (test)":""}</b><span>${esc(b.pro||"Unassigned")} · ${bSvc(b)}${b.phone?" · "+esc(b.phone):""}</span>${b.notes?`<span class="bn">Note: ${esc(b.notes)}</span>`:`<span style="color:var(--steel)">No note</span>`}</div><span class="tag ${esc(b.status.replace(" ",""))}">${esc(b.status)}</span><div class="actions"><button class="mini" data-edit="${esc(b.id)}">Edit</button></div></div>`).join(""):`<div class="empty">No bookings in this view.</div>`;
+  $("#calnotes").innerHTML=list.length?list.map(b=>`<div class="item"><div class="time-col">${esc(fmtD(b.date).replace(/^\w+, /,""))}<br>${fmtT(b.start)}</div><div class="who"><b>${esc(b.name)}${b.test?" (test)":""}</b><span>${esc(b.pro||"Unassigned")} · ${esc(bSvc(b))}${b.phone?" · "+esc(b.phone):""}</span>${b.notes?`<span class="bn">Note: ${esc(b.notes)}</span>`:`<span style="color:var(--steel)">No note</span>`}</div><span class="tag ${esc(b.status.replace(" ",""))}">${esc(b.status)}</span><div class="actions"><button class="mini" data-edit="${esc(b.id)}">Edit</button></div></div>`).join(""):`<div class="empty">No bookings in this view.</div>`;
 }
 const calStep=d=>{if(calMode==="week")weekStart=addDays(weekStart,7*d);else dayView=addDays(dayView,d);renderCal()};
 $("#prevW").onclick=()=>calStep(-1);$("#nextW").onclick=()=>calStep(1);
@@ -1037,7 +1138,7 @@ function dropTarget(x,y,grabY,dur){
   const el=cols.find(c=>{const r=c.getBoundingClientRect();return x>=r.left&&x<r.right});
   if(!el)return null;
   const r=el.getBoundingClientRect(),cfg=calCols[+el.dataset.ci];
-  let m=540+(y-grabY-r.top)/1.6;m=Math.round(m/15)*15;m=Math.max(540,Math.min(1170-15,m));
+  let m=CAL0+(y-grabY-r.top)/1.6;m=Math.round(m/15)*15;m=Math.max(CAL0,Math.min(CAL1-15,m));
   return {date:cfg.date,tech:cfg.tech,start:m};
 }
 $("#calbody").addEventListener("pointerdown",e=>{
@@ -1073,9 +1174,111 @@ window.addEventListener("pointercancel",e=>endDrag(e,true));
 $("#calbody").addEventListener("dblclick",e=>{
   const el=e.target.closest(".col");if(!el||e.target.closest(".blk"))return;
   const r=el.getBoundingClientRect(),cfg=calCols[+el.dataset.ci];
-  const m=Math.max(540,Math.min(1140,Math.round((540+(e.clientY-r.top)/1.6)/30)*30));
+  const m=Math.max(CAL0,Math.min(CAL1-30,Math.round((CAL0+(e.clientY-r.top)/1.6)/30)*30));
   openBooking(null,{date:cfg.date,start:m,pro:cfg.tech?cfg.tech.n:""});
 });
+
+
+/* ---- services editor ---- */
+let editingS=null;
+function openService(sv){
+  editingS=sv||null;$("#serr").textContent="";$("#sdel").hidden=!sv;$("#smt").textContent=sv?"Edit service":"Add service";
+  $("#svCats").innerHTML=CATS.filter(c=>c!=="All").map(c=>`<option value="${esc(c)}">`).join("");
+  const d=sv||{n:"",c:w.cat&&w.cat!=="All"?w.cat:"",p:"",l:"",d:30,m:false,t:"",on:true};
+  $("#svN").value=d.n;$("#svC").value=d.c;$("#svP").value=d.p;$("#svL").value=d.l||"";$("#svD").value=d.d;$("#svM").checked=!!d.m;$("#svT").value=d.t||"";$("#svA").checked=!!d.on;
+  $("#smodal").hidden=false;$("#svN").focus();
+}
+const closeService=()=>{$("#smodal").hidden=true;editingS=null};
+$("#sclose").onclick=closeService;$("#newS").onclick=()=>openService(null);
+$("#smodal").addEventListener("click",e=>{if(e.target.id==="smodal")closeService()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-es]");if(b)openService(svc(+b.dataset.es))});
+$("#sform").onsubmit=async e=>{
+  e.preventDefault();const err=$("#serr");err.textContent="";
+  const price=parseFloat($("#svP").value),dur=parseInt($("#svD").value,10);
+  const row={name:$("#svN").value.trim(),category:$("#svC").value.trim(),price_cents:Math.round(price*100),price_label:$("#svL").value.trim()||null,duration_min:dur,duration_confirmed:$("#svM").checked,description:$("#svT").value.trim()||null,active:$("#svA").checked};
+  if(!row.name||!row.category||!(price>=0)||!(dur>=5&&dur<=480)){err.textContent="Name, category, price and a length of 5 to 480 minutes are required.";return}
+  const btn=$("#ssave");btn.disabled=true;
+  let res;
+  if(editingS)res=await sb.from("services").update(row).eq("id",editingS.id).select("id");
+  else{row.sort=SERVICES.reduce((m,x)=>Math.max(m,x.sort||0),0)+1;res=await sb.from("services").insert(row).select("id")}
+  btn.disabled=false;
+  if(res.error||!res.data||!res.data.length){err.textContent="Could not save. Please try again.";return}
+  closeService();toast("Service saved.");await loadOwner();
+};
+$("#sdel").onclick=async()=>{
+  if(!editingS||!confirm("Delete \""+editingS.n+"\" for good? Past bookings that used it keep their record only if it is hidden instead."))return;
+  const id=editingS.id,{error,data}=await sb.from("services").delete().eq("id",id).select("id");
+  if(error||!data||!data.length){
+    const h=await sb.from("services").update({active:false}).eq("id",id).select("id");
+    closeService();toast(h.error?"Could not delete.":"This service is on past bookings, so it was hidden from the website instead.");
+  }else{closeService();toast("Service deleted.")}
+  await loadOwner();
+};
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-mv]");if(!b)return;
+  const [id,dir]=b.dataset.mv.split(":").map(Number),i=SERVICES.findIndex(x=>x.id===id),j=i+dir;
+  if(j<0||j>=SERVICES.length)return;
+  const a=SERVICES[i],c=SERVICES[j];
+  let sa=a.sort,sc=c.sort;if(sa===sc)sc=sa+(dir>0?1:-1);
+  const r1=await sb.from("services").update({sort:sc}).eq("id",a.id).select("id");
+  const r2=await sb.from("services").update({sort:sa}).eq("id",c.id).select("id");
+  if(r1.error||r2.error){toast("Could not reorder. Please try again.")}
+  await loadOwner();
+});
+
+/* ---- site settings, hours, closed dates ---- */
+const minToTime=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+function renderSite(){
+  const g=SET||{};
+  $("#sName").value=g.business_name||"";$("#sPhone").value=g.phone||"";$("#sEmail").value=g.email||"";$("#sAddr1").value=g.address_line1||"";$("#sAddr2").value=g.address_line2||"";
+  $("#sEye").value=g.hero_eyebrow||"";$("#sTitle").value=g.hero_title||"";$("#sHero").value=g.hero_text||"";$("#sAbout1").value=g.about_1||"";$("#sAbout2").value=g.about_2||"";
+  $("#sOpens").value=g.booking_opens_on||"";$("#sMaxd").value=g.max_days_ahead||365;
+  $("#hoursRows").innerHTML=[1,2,3,4,5,6,0].map(d=>{const h=HOURS[d];return `<div class="mrow" style="margin:6px 0;flex-wrap:wrap"><b style="width:100px">${DNAMES[d]}</b><input type="time" step="1800" min="08:00" max="21:00" id="ho${d}" value="${minToTime(h.o)}" style="width:auto"><span>to</span><input type="time" step="1800" min="08:00" max="21:00" id="hc${d}" value="${minToTime(h.c)}" style="width:auto"><label class="sli" style="margin:0 0 0 8px"><input type="checkbox" id="hx${d}" ${h.x?"checked":""}> Closed</label></div>`}).join("");
+  $("#closureList").innerHTML=CLOSURES.length?CLOSURES.map(c=>`<div class="item"><div class="time-col" style="width:110px">${esc(fmtD(parseDay(c.on_date)))}</div><div class="who"><b>${esc(c.reason||"Closed")}</b></div><div class="actions"><button class="mini" data-cx="${esc(c.on_date)}">Remove</button></div></div>`).join(""):'<div class="empty">No closed dates.</div>';
+}
+$("#siteForm").onsubmit=async e=>{
+  e.preventDefault();const err=$("#siteErr");err.textContent="";
+  const maxd=parseInt($("#sMaxd").value,10);
+  if(!$("#sOpens").value||!(maxd>=1&&maxd<=730)){err.textContent="Choose when booking opens and a number of days from 1 to 730.";return}
+  const row={business_name:$("#sName").value.trim(),phone:$("#sPhone").value.trim(),email:$("#sEmail").value.trim(),address_line1:$("#sAddr1").value.trim(),address_line2:$("#sAddr2").value.trim(),hero_eyebrow:$("#sEye").value.trim(),hero_title:$("#sTitle").value.trim(),hero_text:$("#sHero").value.trim(),about_1:$("#sAbout1").value.trim(),about_2:$("#sAbout2").value.trim(),booking_opens_on:$("#sOpens").value,max_days_ahead:maxd,updated_at:new Date().toISOString()};
+  const {data,error}=await sb.from("site_settings").update(row).eq("id",1).select("*");
+  if(error||!data||!data.length){err.textContent="Could not save. Please try again.";return}
+  applySettings(data[0]);refreshBooking();toast("Saved. The website is updated.");
+};
+$("#hoursForm").onsubmit=async e=>{
+  e.preventDefault();const err=$("#hoursErr");err.textContent="";
+  const toMin=v=>{const [h,m]=v.split(":").map(Number);return h*60+m};
+  const rows=[];
+  for(const d of [0,1,2,3,4,5,6]){
+    const o=toMin($("#ho"+d).value||"00:00"),c=toMin($("#hc"+d).value||"00:00"),x=$("#hx"+d).checked;
+    if(o<480||c>1260||o%30||c%30||c<=o){err.textContent=DNAMES[d]+": use times between 8:00 AM and 9:00 PM, in 30-minute steps, with closing after opening.";return}
+    rows.push({dow:d,open_min:o,close_min:c,closed:x});
+  }
+  const rs=await Promise.all(rows.map(r=>sb.from("business_hours").update({open_min:r.open_min,close_min:r.close_min,closed:r.closed}).eq("dow",r.dow).select("dow")));
+  if(rs.some(r=>r.error||!r.data||!r.data.length)){err.textContent="Could not save all days. Please try again.";return}
+  rows.forEach(r=>{HOURS[r.dow]={o:r.open_min,c:r.close_min,x:r.closed}});
+  refreshBooking();renderAdmin();toast("Hours saved. The website is updated.");
+};
+$("#closureForm").onsubmit=async e=>{
+  e.preventDefault();
+  const d=$("#cDate").value;if(!d)return;
+  const {error}=await sb.from("closures").upsert({on_date:d,reason:$("#cWhy").value.trim()||null},{onConflict:"on_date"});
+  if(error){toast("Could not save that date.");return}
+  $("#cDate").value="";$("#cWhy").value="";await loadOwner();renderSite();toast("Date closed.");
+};
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-cx]");if(!b)return;
+  const {error}=await sb.from("closures").delete().eq("on_date",b.dataset.cx);
+  if(error){toast("Could not remove that date.");return}
+  await loadOwner();renderSite();toast("Date reopened.");
+});
+$("#newTech").onsubmit=async e=>{
+  e.preventDefault();const n=$("#ntName").value.trim();if(!n)return;
+  if(techs.some(t=>t.n.toLowerCase()===n.toLowerCase())){toast("A technician with that name already exists.");return}
+  const {data,error}=await sb.from("staff").insert({name:n,role:"technician",bookable:true,active:true}).select("id,name").single();
+  if(error||!data){toast("Could not add the technician.");return}
+  techs.push({id:data.id,n:data.name,left:false,off:[]});$("#ntName").value="";renderTechs();toast(n+" added.");
+};
 
 /* ---- booking editor (new or existing) ---- */
 let editing=null,bsel=new Set();
@@ -1219,7 +1422,7 @@ $("#bdel").onclick=async()=>{
   /* hero photo */
   const hi=new Image();hi.onload=()=>{const el=document.querySelector(".hero");el.classList.add("hasimg");el.style.backgroundImage="linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,.68)),url(photos/hero.jpg)"};hi.src="photos/hero.jpg";
 })();
-wCats();wGrid();wDates();wSum();renderAdmin();loadServices();
+wCats();wGrid();wDates();wSum();renderAdmin();loadServices();loadSite();
 
 /* routing: #careers shows the careers screen */
 (function(){
