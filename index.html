@@ -322,7 +322,9 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
   @media (max-width:360px){.hero h1{font-size:33px}.sec h2{font-size:26px}.logo{font-size:13px}}
 }
 </style>
-<div class="cmodal" id="lmodal" hidden role="dialog" aria-modal="true" aria-labelledby="lmt"><form class="cbox" id="lform" autocomplete="on"><h3 id="lmt">Staff login</h3><p class="note" style="margin:6px 0 14px">For Elite Nail &amp; Spa staff only.</p><div class="field" style="text-align:left"><label for="lem">Email</label><input id="lem" type="email" autocomplete="username" required></div><div class="field" style="text-align:left"><label for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password" required></div><div class="note" id="lerr" role="alert" style="color:var(--bad);min-height:18px"></div><button class="btn" id="lgo" type="submit" style="width:100%;margin-top:6px">Sign in</button><button class="mini" id="lx" type="button" style="margin-top:10px">Cancel</button></form></div>
+<div class="cmodal" id="lmodal" hidden role="dialog" aria-modal="true" aria-labelledby="lmt"><form class="cbox" id="lform" autocomplete="on"><h3 id="lmt">Staff login</h3><p class="note" style="margin:6px 0 14px">For Elite Nail &amp; Spa staff only.</p><div class="field" style="text-align:left"><label for="lem">Email</label><input id="lem" type="email" autocomplete="username" required></div><div class="field" style="text-align:left"><label for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password" required></div><div class="note" id="lerr" role="alert" style="color:var(--bad);min-height:18px"></div><button class="mini" id="lforgot" type="button" style="margin-bottom:6px">Forgot password?</button>
+<button class="btn" id="lgo" type="submit" style="width:100%;margin-top:6px">Sign in</button><button class="mini" id="lx" type="button" style="margin-top:10px">Cancel</button></form></div>
+<div class="cmodal" id="rmodal" hidden role="dialog" aria-modal="true" aria-labelledby="rmt"><form class="cbox" id="rform"><h3 id="rmt">Set a new password</h3><p class="note" style="margin:6px 0 14px">Choose a strong password you do not use anywhere else.</p><input type="text" autocomplete="username" hidden><div class="field" style="text-align:left"><label for="rpw">New password</label><input id="rpw" type="password" autocomplete="new-password" minlength="10" required></div><div class="field" style="text-align:left"><label for="rpw2">Confirm password</label><input id="rpw2" type="password" autocomplete="new-password" minlength="10" required></div><div class="note" id="rerr" role="alert" style="color:var(--bad);min-height:18px"></div><button class="btn" id="rgo" type="submit" style="width:100%;margin-top:6px">Save password</button></form></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>if(/[?&]frame=iphone/.test(location.search))document.documentElement.style.cssText+=";--sat:59px;--sab:34px"</script>
 </head>
@@ -641,10 +643,27 @@ const bTot=b=>b.ids.reduce((a,i)=>a+svc(i).p,0);
 
 /* ---- screen switch ---- */
 const sb=window.supabase.createClient("https://cgbelaxafuusrzyygrck.supabase.co","sb_publishable__XZj44kF9eJjX5Q79x9Dow_eylvr5iS");
-function openLogin(){$("#lerr").textContent="";$("#lmodal").hidden=false;$("#lem").focus()}
+function openLogin(){$("#lerr").style.color="var(--bad)";$("#lerr").textContent="";$("#lmodal").hidden=false;$("#lem").focus()}
 function closeLogin(){$("#lmodal").hidden=true;$("#lpw").value=""}
 function enterOwner(){document.body.classList.add("dev");document.querySelector('.switch button[data-screen="admin"]').click()}
 async function staffRow(){const {data:u}=await sb.auth.getUser();if(!u||!u.user)return null;const {data}=await sb.from("staff").select("role,active").eq("user_id",u.user.id).maybeSingle();return data&&data.active?data:null}
+let recovering=/type=recovery/.test(location.hash);
+function openReset(){recovering=true;closeLogin();$("#rerr").textContent="";$("#rmodal").hidden=false;$("#rpw").focus()}
+sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")setTimeout(openReset,0)});
+$("#lforgot").onclick=async()=>{
+  const em=$("#lem").value.trim();
+  if(!em){$("#lerr").style.color="var(--bad)";$("#lerr").textContent="Enter your email above first.";return}
+  await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+  $("#lerr").style.color="var(--ok)";$("#lerr").textContent="If that email has an account, a reset link is on its way.";
+};
+$("#rform").onsubmit=async e=>{
+  e.preventDefault();$("#rerr").textContent="";
+  if($("#rpw").value!==$("#rpw2").value){$("#rerr").textContent="The passwords do not match.";return}
+  const {error}=await sb.auth.updateUser({password:$("#rpw").value});
+  if(error){$("#rerr").textContent=error.message;return}
+  $("#rpw").value=$("#rpw2").value="";$("#rmodal").hidden=true;recovering=false;history.replaceState(null,"",location.pathname);
+  if(await staffRow())enterOwner();else openLogin();
+};
 $("#loginLink").onclick=e=>{e.preventDefault();openLogin()};
 $("#lx").onclick=closeLogin;
 $("#lform").onsubmit=async e=>{
@@ -654,7 +673,7 @@ $("#lform").onsubmit=async e=>{
   if(!(await staffRow())){await sb.auth.signOut();$("#lerr").textContent="This account does not have staff access.";b.disabled=false;return}
   b.disabled=false;closeLogin();enterOwner();
 };
-sb.auth.getSession().then(async({data})=>{if(data.session&&await staffRow())enterOwner();else if(location.hash==="#owner")openLogin()});
+sb.auth.getSession().then(async({data})=>{if(!recovering&&data.session&&await staffRow())enterOwner();else if(location.hash==="#owner")openLogin()});
 document.querySelectorAll(".switch button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".switch button").forEach(x=>x.classList.toggle("on",x===b));
   $("#scr-site").classList.toggle("on",b.dataset.screen==="site");
