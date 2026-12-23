@@ -659,8 +659,10 @@ $("#lforgot").onclick=async()=>{
 $("#rform").onsubmit=async e=>{
   e.preventDefault();$("#rerr").textContent="";
   if($("#rpw").value!==$("#rpw2").value){$("#rerr").textContent="The passwords do not match.";return}
+  const {data:cur}=await sb.auth.getSession();
+  if(!cur.session){$("#rmodal").hidden=true;recovering=false;openLogin();$("#lerr").textContent="That reset link is missing or has expired. Enter your email and click Forgot password? for a new one, then open the newest email.";return}
   const {error}=await sb.auth.updateUser({password:$("#rpw").value});
-  if(error){$("#rerr").textContent=error.message;return}
+  if(error){$("#rerr").textContent=error.message==="Auth session missing!"?"Your reset link has expired. Request a new one.":error.message;return}
   $("#rpw").value=$("#rpw2").value="";$("#rmodal").hidden=true;recovering=false;history.replaceState(null,"",location.pathname);
   if(await staffRow())enterOwner();else openLogin();
 };
@@ -673,6 +675,7 @@ $("#lform").onsubmit=async e=>{
   if(!(await staffRow())){await sb.auth.signOut();$("#lerr").textContent="This account does not have staff access.";b.disabled=false;return}
   b.disabled=false;closeLogin();enterOwner();
 };
+if(/error_code=/.test(location.hash)){history.replaceState(null,"",location.pathname);setTimeout(()=>{openLogin();$("#lerr").textContent="That reset link expired or was already used. Enter your email and click Forgot password? for a new one, then open the newest email."},0)}
 sb.auth.getSession().then(async({data})=>{if(!recovering&&data.session&&await staffRow())enterOwner();else if(location.hash==="#owner")openLogin()});
 document.querySelectorAll(".switch button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".switch button").forEach(x=>x.classList.toggle("on",x===b));
