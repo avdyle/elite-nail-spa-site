@@ -177,7 +177,11 @@ body.dev .screen{border-radius:16px;border:1px solid var(--silver);box-shadow:0 
 .blk{position:absolute;border-radius:8px;padding:4px 6px;font-size:11px;line-height:1.25;overflow:hidden;border:1px solid var(--graphite);background:#eceef1;cursor:grab;user-select:none;-webkit-user-select:none}
 .blk .bs{display:block;color:var(--steel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .blk .bn{display:block;color:var(--gold-deep);font-style:italic;overflow:hidden;text-overflow:ellipsis}
-.blk.dragging{z-index:60;opacity:.9;box-shadow:0 10px 26px rgba(20,24,30,.28);cursor:grabbing;transition:none}
+.blk.dragsrc{opacity:.3}
+.blk.ghost{position:fixed;z-index:10000;margin:0;opacity:.96;box-shadow:0 14px 32px rgba(20,24,30,.3);cursor:grabbing;pointer-events:none;transition:none;will-change:transform;background:#fff}
+.dropghost{position:absolute;left:2px;right:2px;border:2px dashed var(--gold);background:rgba(194,161,92,.16);border-radius:8px;pointer-events:none;z-index:5;font-size:11px;font-weight:700;color:var(--gold-deep);padding:3px 6px;transition:top .06s,height .06s}
+.col.dropcol{background-color:rgba(194,161,92,.07)}
+body.dragging-b{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .col{overflow:hidden}
 .item .who .bn{display:block;color:var(--gold-deep);font-style:italic}
 .bbox{text-align:left;max-width:560px}
@@ -1139,7 +1143,7 @@ function dropTarget(x,y,grabY,dur){
   if(!el)return null;
   const r=el.getBoundingClientRect(),cfg=calCols[+el.dataset.ci];
   let m=CAL0+(y-grabY-r.top)/1.6;m=Math.round(m/15)*15;m=Math.max(CAL0,Math.min(CAL1-15,m));
-  return {date:cfg.date,tech:cfg.tech,start:m};
+  return {date:cfg.date,tech:cfg.tech,start:m,el};
 }
 $("#calbody").addEventListener("pointerdown",e=>{
   const el=e.target.closest(".blk");if(!el||(e.pointerType==="mouse"&&e.button!==0))return;
@@ -1148,7 +1152,32 @@ $("#calbody").addEventListener("pointerdown",e=>{
   drag={el,b,x0:e.clientX,y0:e.clientY,grabY:e.clientY-r.top,active:false,touch:e.pointerType!=="mouse",id:e.pointerId,t:null};
   if(drag.touch)drag.t=setTimeout(()=>{if(drag&&!drag.active)startDrag()},300);
 });
-function startDrag(){drag.active=true;drag.el.classList.add("dragging");try{drag.el.setPointerCapture(drag.id)}catch(_){}if(navigator.vibrate)navigator.vibrate(15)}
+function startDrag(){
+  drag.active=true;
+  const r=drag.el.getBoundingClientRect(),g=drag.el.cloneNode(true);
+  g.classList.add("ghost");g.removeAttribute("title");
+  Object.assign(g.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",transform:"none"});
+  document.body.appendChild(g);drag.ghost=g;drag.r=r;
+  drag.el.classList.add("dragsrc");document.body.classList.add("dragging-b");
+  try{drag.el.setPointerCapture(drag.id)}catch(_){}
+  if(navigator.vibrate)navigator.vibrate(15);
+}
+function clearDragUi(d){
+  if(d.ghost)d.ghost.remove();
+  d.el.classList.remove("dragsrc");document.body.classList.remove("dragging-b");
+  document.querySelectorAll(".dropghost").forEach(x=>x.remove());
+  document.querySelectorAll(".col.dropcol").forEach(x=>x.classList.remove("dropcol"));
+}
+function showDrop(t,b){
+  document.querySelectorAll(".dropghost").forEach(x=>x.remove());
+  document.querySelectorAll(".col.dropcol").forEach(x=>x.classList.remove("dropcol"));
+  if(!t)return;
+  t.el.classList.add("dropcol");
+  const g=document.createElement("div");g.className="dropghost";
+  g.style.top=((t.start-CAL0)*1.6)+"px";g.style.height=Math.max(b.dur*1.6-2,30)+"px";
+  g.textContent=fmtT(t.start)+(t.tech?" · "+t.tech.n:"");
+  t.el.appendChild(g);
+}
 window.addEventListener("pointermove",e=>{
   if(!drag||e.pointerId!==drag.id)return;
   const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
@@ -1156,14 +1185,14 @@ window.addEventListener("pointermove",e=>{
     if(Math.hypot(dx,dy)>(drag.touch?9:5)){if(drag.touch){clearTimeout(drag.t);drag=null}else startDrag()}
     return;
   }
-  e.preventDefault();drag.el.style.transform=`translate(${dx}px,${dy}px)`;
+  e.preventDefault();drag.ghost.style.transform=`translate(${dx}px,${dy}px)`;showDrop(dropTarget(e.clientX,e.clientY,drag.grabY,drag.b.dur),drag.b);
 });
 window.addEventListener("touchmove",e=>{if(drag&&drag.active)e.preventDefault()},{passive:false});
 function endDrag(e,cancel){
   if(!drag||e.pointerId!==drag.id)return;
   clearTimeout(drag.t);const d=drag;drag=null;
   if(!d.active){if(!cancel)openBooking(d.b);return}
-  d.el.classList.remove("dragging");d.el.style.transform="";
+  clearDragUi(d);
   if(cancel)return;
   const t=dropTarget(e.clientX,e.clientY,d.grabY,d.b.dur);
   if(!t||(t.date===d.b.date&&t.start===d.b.start&&(!t.tech||t.tech.n===d.b.pro)))return;
