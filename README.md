@@ -1,6 +1,6 @@
 # Elite Nail & Spa, Annapolis: website preview
 
-A single-page preview of the client website, with an owner view tab, a booking preview and a Careers screen. Everything is sample data and nothing is sent or saved anywhere.
+A single-page preview of the client website, with an owner view tab, a booking preview and a Careers screen. Bookings and the owner view are live: they use the Supabase project `elite-nail-spa`.
 
 Live preview: https://avdyle.github.io/elite-nail-spa-site/
 
@@ -18,7 +18,8 @@ Live preview: https://avdyle.github.io/elite-nail-spa-site/
 ## Still placeholder or not real
 - Services and prices are the salon's real menu (Dec 2026). Appointment lengths are only known for pedicures; the rest (`d` in the `SERVICES` list) are estimates used to block out booking time.
 - Technicians (Jennifer, Vincent, Dy, Lisa, Ann, Amanda) are set in the `techs` list in `index.html`. Time off and "no longer working" in the owner view reset on reload until a database is connected.
-- The owner view starts empty. Bookings only appear when someone submits the booking form, and they reset when the page reloads.
+- Booking requests are saved in Supabase through the `request_booking` function and show up in the owner view after Staff login. `supabase/migrations/` holds the SQL (apply new files in order).
+- Visitors can only call `request_booking` and `booking_availability`; they cannot read or write tables. Bookings before 2027-01-01 are blocked on purpose (`BOOKMIN` in `index.html` and the date floor in the SQL).
 - The booking and job application forms only show a preview message. Connecting them to a real service is still to do.
 - The booking month list is fixed to 2027 (search `new Date(2027`).
 - Overview and review excerpts came from a Nearie listing. Confirm them with the owner before launch.
