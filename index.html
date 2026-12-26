@@ -456,6 +456,14 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
 .calhead .today{background:#fffaf0}
 .calhead>div:first-child{position:sticky;left:0;background:var(--mist)}
 @media (max-width:900px){.cal{max-height:calc(100vh - 300px)}}
+
+.calnav{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.calnav .navmid{flex:1;text-align:center;line-height:1.25;min-width:0}
+.calnav .navmid b{display:block;font-size:16px;font-weight:700}
+.calnav .navmid span{font-size:12px;color:var(--steel)}
+.calnav .arrow{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--graphite);background:#fff;color:var(--graphite);font-size:30px;line-height:1;display:grid;place-items:center;padding:0 0 4px;cursor:pointer}
+.calnav .arrow:hover{background:var(--graphite);color:#fff}
+.calnav .arrow:active{transform:scale(.95)}
 </style>
 <div class="cmodal" id="lmodal" hidden role="dialog" aria-modal="true" aria-labelledby="lmt"><form class="cbox" id="lform" autocomplete="on"><h3 id="lmt">Staff login</h3><p class="note" style="margin:6px 0 14px">For Elite Nail &amp; Spa staff only.</p><div class="field" style="text-align:left"><label for="lem">Email</label><input id="lem" type="email" autocomplete="username" required></div><div class="field" style="text-align:left"><label for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password" required></div><div class="note" id="lerr" role="alert" style="color:var(--bad);min-height:18px"></div><button class="mini" id="lforgot" type="button" style="margin-bottom:6px">Forgot password?</button>
 <button class="btn" id="lgo" type="submit" style="width:100%;margin-top:6px">Sign in</button><button class="mini" id="lx" type="button" style="margin-top:10px">Cancel</button></form></div>
@@ -661,7 +669,8 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
       </section>
 
       <section class="adm" id="a-calendar">
-        <div class="head"><div><h2>Week calendar</h2><p id="weekLabel"></p></div><div class="actions" style="flex-wrap:wrap;justify-content:flex-end"><button class="mini on" id="cmWeek">Week</button><button class="mini" id="cmTech">By technician</button><button class="mini" id="todayB">Today</button><button class="mini" id="prevW">Previous</button><button class="mini" id="nextW">Next</button><button class="btn" id="newB" style="padding:8px 16px;font-size:12.5px">New booking</button></div></div>
+        <div class="head"><div><h2>Week calendar</h2><p id="weekLabel"></p></div><div class="actions" style="flex-wrap:wrap;justify-content:flex-end"><button class="mini on" id="cmWeek">Week</button><button class="mini" id="cmTech">By technician</button><button class="mini" id="todayB">Today</button><button class="btn" id="newB" style="padding:8px 16px;font-size:12.5px">New booking</button></div></div>
+        <div class="calnav"><button class="arrow" id="prevW" type="button" aria-label="Previous week">&#8249;</button><div class="navmid"><b id="navLabel"></b><span id="navSub"></span></div><button class="arrow" id="nextW" type="button" aria-label="Next week">&#8250;</button></div>
         <div class="cal"><div class="calhead" id="calhead"></div><div class="calbody" id="calbody"></div></div>
         <p class="note">Drag a booking to move it (press and hold on a phone). Click a booking to edit it, or double-click an empty spot to add one. Solid blocks are confirmed; dashed blocks are waiting for your answer.</p>
         <div class="panelbox" style="margin-top:16px"><h3>Bookings and notes in this view</h3><div id="calnotes"></div></div>
@@ -1301,6 +1310,10 @@ function renderCal(){
   head.innerHTML="<div></div>"+cols.map(c=>`<div class="${c.cls}">${c.head}${cnt(c.items.length)}</div>`).join("");
   const tot=cols.reduce((a,c)=>a+c.items.length,0);
   $("#weekLabel").textContent+=" · "+tot+(tot===1?" booking":" bookings");
+  if(calMode==="week"){const a=new Date(cols[0].date),z=new Date(cols[6].date);$("#navLabel").textContent=MONTHS[a.getMonth()]+" "+a.getDate()+" to "+(z.getMonth()!==a.getMonth()?MONTHS[z.getMonth()]+" ":"")+z.getDate()+", "+z.getFullYear()}
+  else $("#navLabel").textContent=fmtD(dayView);
+  $("#navSub").textContent=tot+(tot===1?" booking":" bookings")+(calMode==="week"?" this week":" this day");
+  $("#prevW").setAttribute("aria-label",calMode==="week"?"Previous week":"Previous day");$("#nextW").setAttribute("aria-label",calMode==="week"?"Next week":"Next day");
   let html='<div class="hours">';for(let h=8;h<21;h++){html+=`<div>${h>12?h-12:h} ${h>=12?"PM":"AM"}</div><div></div>`}html+="</div>";
   cols.forEach((c,ci)=>{
     const bs=[...c.items].sort((a,b)=>a.start-b.start);
@@ -1315,6 +1328,12 @@ function renderCal(){
 }
 const calStep=d=>{if(calMode==="week")weekStart=addDays(weekStart,7*d);else dayView=addDays(dayView,d);renderCal()};
 $("#prevW").onclick=()=>calStep(-1);$("#nextW").onclick=()=>calStep(1);
+document.addEventListener("keydown",e=>{
+  if(!$("#a-calendar").classList.contains("on")||!$("#scr-admin").classList.contains("on"))return;
+  if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.querySelector(".cmodal:not([hidden])"))return;
+  e.preventDefault();calStep(e.key==="ArrowLeft"?-1:1);
+});
 $("#todayB").onclick=()=>{weekStart=(()=>{const d=new Date(TODAY);return addDays(TODAY,-((d.getDay()+6)%7))})();dayView=TODAY;renderCal()};
 $("#cmWeek").onclick=()=>{calMode="week";weekStart=(()=>{const d=new Date(dayView);return addDays(dayView,-((d.getDay()+6)%7))})();renderCal()};
 $("#cmTech").onclick=()=>{calMode="tech";if(dayView<weekStart||dayView>=addDays(weekStart,7))dayView=weekStart;renderCal()};
