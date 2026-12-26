@@ -223,7 +223,7 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 .tgl::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
 .tgl.on{background:var(--graphite)}.tgl.on::after{left:19px}
 .adm{display:none}.adm.on{display:block}
-@media (max-width:1000px){.hero{grid-template-columns:1fr}.hero .panel{justify-self:start}.grid{grid-template-columns:repeat(2,1fr)}.bookwrap,.two{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.admin{grid-template-columns:70px 1fr}.side button span.l{display:none}.side .logo,.side .me{display:none}.nav nav a{display:none}}
+@media (max-width:1000px){.hero{grid-template-columns:1fr}.hero .panel{justify-self:start}.grid{grid-template-columns:repeat(2,1fr)}.bookwrap,.two{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.nav nav a{display:none}}
 
 .slider{position:relative;margin:0 calc(-1*var(--pr)) 0 calc(-1*var(--pl))}
 .track{position:relative;display:flex;align-items:center;gap:18px;overflow-x:auto;overflow-y:hidden;padding:44px 0 48px;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;cursor:grab;outline-offset:-4px}
@@ -376,6 +376,55 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
   .count,.dots{text-align:center}
   .sfoot{align-items:center;text-align:center}
   @media (max-width:360px){.hero h1{font-size:33px}.sec h2{font-size:26px}.logo{font-size:13px}}
+}
+
+/* ---- owner back end: phones and tablets ---- */
+@media (max-width:900px){
+  .admin{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .side{flex-direction:row;align-items:center;gap:6px;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity}
+  .side::-webkit-scrollbar{display:none}
+  .side .logo{display:none}
+  .side .me{margin:0 0 0 auto;padding:0;font-size:0;flex:none;display:flex}
+  .side .me button{margin:0!important}
+  .side button{flex:none;white-space:nowrap;padding:9px 14px;font-size:13px;gap:6px;scroll-snap-align:start;min-height:40px}
+  .side button.on{box-shadow:0 0 0 1px var(--graphite);background:#fff}
+  .main{padding:16px 14px 28px}
+  .main h2{font-size:24px}
+  .main .head{flex-wrap:wrap;align-items:flex-start;gap:10px;margin-bottom:14px}
+  .main .head .actions{flex-wrap:wrap}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tile{padding:12px}.tile strong{font-size:22px}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .bgrid{grid-template-columns:minmax(0,1fr)}
+  .panelbox{padding:14px;overflow-x:auto}
+  .panelbox table,.panelbox tbody{display:block;min-width:0;width:100%}
+  .panelbox thead{display:none}
+  .panelbox tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .panelbox tr:last-child{border-bottom:0}
+  .panelbox td{display:block;padding:0;border:0;font-size:13px;min-width:0;overflow-wrap:anywhere}
+  .panelbox td:first-child{flex:1 1 100%}
+  .panelbox td:last-child{margin-left:auto}
+  .panelbox td .actions{flex-wrap:wrap}
+  .item{flex-wrap:wrap;gap:6px 10px;align-items:flex-start}
+  .item .time-col{width:auto;min-width:64px}
+  .item .who{flex:1 1 55%;min-width:150px;overflow-wrap:anywhere}
+  .item .actions{flex:1 1 100%;flex-wrap:wrap;justify-content:flex-start}
+  .mrow{flex-wrap:wrap}
+  .mrow input,.mrow select{min-width:0}
+  .field input,.field select,.field textarea{font-size:16px}
+  .mini{min-height:36px;padding:7px 12px}
+  .cmodal{padding:10px;align-items:flex-end}
+  .cbox,.cbox.bbox{max-width:100%;max-height:92dvh;max-height:92vh}
+  .cbox.bbox{width:100%}
+  body.dev .stage{padding:6px 8px 8px}
+  .switch{padding:8px 10px 2px}
+  .switch button{padding:8px 14px}
+  .cal{-webkit-overflow-scrolling:touch}
+}
+@media (max-width:420px){
+  .tiles{gap:8px}
+  .tile small{font-size:10px;letter-spacing:.08em}
+  .main{padding:14px 10px 26px}
 }
 </style>
 <div class="cmodal" id="lmodal" hidden role="dialog" aria-modal="true" aria-labelledby="lmt"><form class="cbox" id="lform" autocomplete="on"><h3 id="lmt">Staff login</h3><p class="note" style="margin:6px 0 14px">For Elite Nail &amp; Spa staff only.</p><div class="field" style="text-align:left"><label for="lem">Email</label><input id="lem" type="email" autocomplete="username" required></div><div class="field" style="text-align:left"><label for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password" required></div><div class="note" id="lerr" role="alert" style="color:var(--bad);min-height:18px"></div><button class="mini" id="lforgot" type="button" style="margin-bottom:6px">Forgot password?</button>
