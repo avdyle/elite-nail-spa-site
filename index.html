@@ -442,6 +442,20 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
   .tile small{font-size:10px;letter-spacing:.08em}
   .main{padding:14px 10px 26px}
 }
+
+/* calendar header: day names, dates and booking counts */
+.cal{max-height:calc(100vh - 250px);min-height:380px;overflow:auto;-webkit-overflow-scrolling:touch}
+.calhead{position:sticky;top:0;z-index:20}
+.calhead div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px}
+.calhead .dn{font-size:13px;font-weight:700;color:var(--graphite)}
+.calhead .dd{font-size:12px;font-weight:500;color:var(--steel)}
+.calhead .td{font-size:9px;letter-spacing:.12em;font-weight:800;color:#fff;background:var(--graphite);border-radius:999px;padding:2px 7px}
+.calhead .td.off{background:var(--steel)}
+.calhead .cnt{margin-top:3px;font-size:11px;font-weight:600;color:var(--steel);background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.calhead .cnt.has{color:var(--gold-deep);border-color:var(--gold-soft);background:#fffaf0}
+.calhead .today{background:#fffaf0}
+.calhead>div:first-child{position:sticky;left:0;background:var(--mist)}
+@media (max-width:900px){.cal{max-height:calc(100vh - 300px)}}
 </style>
 <div class="cmodal" id="lmodal" hidden role="dialog" aria-modal="true" aria-labelledby="lmt"><form class="cbox" id="lform" autocomplete="on"><h3 id="lmt">Staff login</h3><p class="note" style="margin:6px 0 14px">For Elite Nail &amp; Spa staff only.</p><div class="field" style="text-align:left"><label for="lem">Email</label><input id="lem" type="email" autocomplete="username" required></div><div class="field" style="text-align:left"><label for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password" required></div><div class="note" id="lerr" role="alert" style="color:var(--bad);min-height:18px"></div><button class="mini" id="lforgot" type="button" style="margin-bottom:6px">Forgot password?</button>
 <button class="btn" id="lgo" type="submit" style="width:100%;margin-top:6px">Sign in</button><button class="mini" id="lx" type="button" style="margin-top:10px">Cancel</button></form></div>
@@ -1260,19 +1274,22 @@ function renderCal(){
   if(calMode==="week"){
     const days=[...Array(7)].map((_,i)=>addDays(weekStart,i));
     $("#weekLabel").textContent=fmtD(days[0])+" to "+fmtD(days[6]);
-    cols=days.map(t=>({head:`${DAYS[new Date(t).getDay()]}<small>${new Date(t).getDate()}${t===TODAY?" · today":""}</small>`,cls:t===TODAY?"today":"",date:t,tech:null,items:bookings.filter(b=>b.date===t&&b.status!=="Cancelled")}));
+    cols=days.map(t=>{const d=new Date(t);return {head:`<span class="dn">${DAYS[d.getDay()]}</span><span class="dd">${MONTHS[d.getMonth()]} ${d.getDate()}</span>${t===TODAY?'<span class="td">TODAY</span>':""}`,cls:t===TODAY?"today":"",date:t,tech:null,items:bookings.filter(b=>b.date===t&&b.status!=="Cancelled")}});
   }else{
     $("#weekLabel").textContent=fmtD(dayView)+", each column is one technician";
     const act=techs.filter(t=>!t.left);
-    cols=act.map(t=>({head:esc(t.n)+`<small>${techOff(t,dayView)?"Off":"&nbsp;"}</small>`,cls:"",date:dayView,tech:t,items:bookings.filter(b=>b.date===dayView&&b.pro===t.n&&b.status!=="Cancelled")}));
+    cols=act.map(t=>({head:`<span class="dn">${esc(t.n)}</span>${techOff(t,dayView)?'<span class="td off">OFF</span>':""}`,cls:"",date:dayView,tech:t,items:bookings.filter(b=>b.date===dayView&&b.pro===t.n&&b.status!=="Cancelled")}));
     const un=bookings.filter(b=>b.date===dayView&&!act.some(t=>t.n===b.pro)&&b.status!=="Cancelled");
-    if(un.length)cols.push({head:"Unassigned<small>&nbsp;</small>",cls:"",date:dayView,tech:null,items:un});
+    if(un.length)cols.push({head:'<span class="dn">Unassigned</span>',cls:"",date:dayView,tech:null,items:un});
   }
   calCols=cols;
   const cw=calMode==="week"?96:120,head=$("#calhead"),body=$("#calbody");
   head.style.gridTemplateColumns=body.style.gridTemplateColumns=`56px repeat(${cols.length},minmax(${cw}px,1fr))`;
   head.style.minWidth=body.style.minWidth=(56+cols.length*cw)+"px";
-  head.innerHTML="<div></div>"+cols.map(c=>`<div class="${c.cls}">${c.head}</div>`).join("");
+  const cnt=n=>`<span class="cnt ${n?"has":""}">${n?n+(n===1?" booking":" bookings"):"No bookings"}</span>`;
+  head.innerHTML="<div></div>"+cols.map(c=>`<div class="${c.cls}">${c.head}${cnt(c.items.length)}</div>`).join("");
+  const tot=cols.reduce((a,c)=>a+c.items.length,0);
+  $("#weekLabel").textContent+=" · "+tot+(tot===1?" booking":" bookings");
   let html='<div class="hours">';for(let h=8;h<21;h++){html+=`<div>${h>12?h-12:h} ${h>=12?"PM":"AM"}</div><div></div>`}html+="</div>";
   cols.forEach((c,ci)=>{
     const bs=[...c.items].sort((a,b)=>a.start-b.start);
