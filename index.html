@@ -1067,7 +1067,7 @@ document.addEventListener("click",e=>{
 function bookingRow(b,showDate){
   const acts=b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`
     :b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:"";
-  return `<div class="item"><div class="time-col">${showDate?fmtD(b.date).replace(/^\w+, /,""):fmtT(b.start)}</div><div class="who"><b>${esc(b.name)}</b>${b.pro?" with "+esc(b.pro):""}${b.test?' <span class="tag">Test</span>':""}<span>${esc(bSvc(b))}${showDate?" · "+fmtT(b.start):""}${b.phone?" · "+esc(b.phone):""}${b.email?" · "+esc(b.email):""}</span>${b.notes?`<span class="bn">Note: ${esc(b.notes)}</span>`:""}</div><span class="tag ${b.status}">${b.status}</span><div class="actions">${acts}<button class="mini" data-edit="${b.id}">Edit</button></div></div>`;
+  return `<div class="item"><div class="time-col">${showDate?fmtD(b.date).replace(/^\w+, /,""):fmtT(b.start)}</div><div class="who"><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<span>${esc(bSvc(b))}${b.pro?" with "+esc(b.pro):""}${showDate?" · "+fmtT(b.start):""}${b.phone?" · "+esc(b.phone):""}${b.email?" · "+esc(b.email):""}</span>${b.notes?`<span class="bn">Note: ${esc(b.notes)}</span>`:""}</div><span class="tag ${b.status}">${b.status}</span><div class="actions">${acts}<button class="mini" data-edit="${b.id}">Edit</button></div></div>`;
 }
 function fmtRange(r){return r.from===r.to?fmtD(r.from):fmtD(r.from)+" to "+fmtD(r.to)}
 function renderTechs(){
