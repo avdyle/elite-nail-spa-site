@@ -235,7 +235,9 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 .tgl::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
 .tgl.on{background:var(--graphite)}.tgl.on::after{left:19px}
 .adm{display:none}.adm.on{display:block}
-@media (max-width:1000px){.hero{grid-template-columns:1fr}.hero .panel{justify-self:start}.grid{grid-template-columns:repeat(2,1fr)}.bookwrap,.two{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.admin{grid-template-columns:70px 1fr}.side button span.l{display:none}.side .logo,.side .me{display:none}.nav nav a{display:none}}
+.unrow select{border:1px solid var(--silver);border-radius:10px;background:var(--paper);padding:8px 10px;font-size:13px;max-width:210px}
+@media (max-width:700px){.unrow{flex-wrap:wrap}.unrow .actions{width:100%}.unrow select{flex:1 1 0;width:0;min-width:0;max-width:none;font-size:16px}}
+@media (max-width:1000px){.hero{grid-template-columns:1fr}.hero .panel{justify-self:start}.grid{grid-template-columns:repeat(2,1fr)}.bookwrap,.two{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.admin{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.side{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}.side button{padding:8px 12px;gap:7px;font-size:13px}.side .logo{display:none}.side .me{margin:0 0 0 auto;padding:0;font-size:0}.side .me .mini{margin-top:0!important}.nav nav a{display:none}}
 
 .slider{position:relative;margin:0 calc(-1*var(--pr)) 0 calc(-1*var(--pl))}
 .track{position:relative;display:flex;align-items:center;gap:18px;overflow-x:auto;overflow-y:hidden;padding:44px 0 48px;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;cursor:grab;outline-offset:-4px}
@@ -464,7 +466,7 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
           <div class="strip" id="wstrip" role="listbox" aria-label="Choose a day, swipe sideways for more days"></div>
           <p class="note" style="margin:6px 0 12px">Swipe sideways to see more days.</p>
           <div class="flab" id="wprol">Nail technician</div>
-          <div class="prodd" id="wprodd"><button type="button" class="prob" id="wprob" aria-expanded="false" aria-controls="wpros" aria-describedby="wprol"><span id="wprot"><b>Any available</b><small>First open tech</small></span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 5 7 9.5 11.5 5"/></svg></button>
+          <div class="prodd" id="wprodd"><button type="button" class="prob" id="wprob" aria-expanded="false" aria-controls="wpros" aria-describedby="wprol"><span id="wprot"><b>Any available</b><small>We'll pick for you</small></span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 5 7 9.5 11.5 5"/></svg></button>
           <div class="pros" id="wpros" role="group" aria-labelledby="wprol" hidden></div></div>
           <div class="flab" id="wtimel">Time</div>
           <div class="times" id="wtimes" role="group" aria-labelledby="wtimel" style="margin-top:6px"></div>
@@ -575,6 +577,7 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
       <div class="logo">Elite Nail &amp; Spa<small>Owner</small></div>
       <button class="on" data-adm="overview"><span class="l">Overview</span></button>
       <button data-adm="calendar"><span class="l">Calendar</span></button>
+      <button data-adm="assign"><span class="l">Needs a tech</span><span class="badge" id="unBadge" style="display:none">0</span></button>
       <button data-adm="bookings"><span class="l">Bookings</span><span class="badge" id="pendBadge">0</span></button>
       <button data-adm="techs"><span class="l">Technicians</span></button>
       <button data-adm="services"><span class="l">Services</span></button>
@@ -597,6 +600,12 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
         <div class="cal"><div class="calhead" id="calhead"></div><div class="calbody" id="calbody"></div></div>
         <p class="note">Drag a booking to move it (press and hold on a phone). Click a booking to edit it, or double-click an empty spot to add one. Solid blocks are confirmed; dashed blocks are waiting for your answer.</p>
         <div class="panelbox" style="margin-top:16px"><h3>Bookings and notes in this view</h3><div id="calnotes"></div></div>
+      </section>
+
+      <section class="adm" id="a-assign">
+        <div class="head"><div><h2>Needs a tech</h2><p>These customers picked "Any available". They are already booked. Choose who does each one.</p></div></div>
+        <div class="panelbox" id="unList"></div>
+        <p class="note">A technician who is off or already booked at that time can't be picked. One spot is always kept open for each booking here.</p>
       </section>
 
       <section class="adm" id="a-bookings">
@@ -773,6 +782,23 @@ const techAvail=(t,date)=>!t.left&&!techOff(t,date);
 const busyList=()=>isOwner?bookings.filter(b=>!b.test):pubBusy;
 const techBusy=(t,date,m,len)=>busyList().some(b=>b.pro===t.n&&b.date===date&&b.status!=="Cancelled"&&b.start<m+len&&m<b.start+b.dur);
 const bCode=id=>String(id).replace(/-/g,"").slice(0,6).toUpperCase();
+/* "Any available" bookings have no technician yet. fits() checks that every one of them, plus the new booking, can still get a free technician. */
+function fits(t,date,m,len){
+  const live=busyList().filter(b=>b.date===date&&!["Cancelled","No show"].includes(b.status)),on=techs.filter(x=>techAvail(x,date));
+  const hit=(b,s,e)=>b.start<e&&s<b.start+b.dur;
+  if(t&&(!on.includes(t)||techBusy(t,date,m,len)))return false;
+  const un=live.filter(b=>!b.pro);let lo=m,hi=m+len,go=true;
+  while(go){go=false;un.forEach(b=>{if(hit(b,lo,hi)&&(b.start<lo||b.start+b.dur>hi)){lo=Math.min(lo,b.start);hi=Math.max(hi,b.start+b.dur);go=true}})}
+  const items=un.filter(b=>hit(b,lo,hi)).map(b=>({start:b.start,dur:b.dur}));
+  if(!t)items.push({start:m,dur:len});
+  items.sort((a,b)=>a.start-b.start);
+  const ok=items.map(i=>on.map(x=>!live.some(b=>b.pro===x.n&&hit(b,i.start,i.start+i.dur))&&!(x===t&&hit(i,m,m+len))));
+  const pick=[];let steps=0;
+  const place=i=>i===items.length||on.some((x,k)=>{
+    if(++steps>3000||!ok[i][k]||pick.some((p,j)=>j<i&&p===k&&hit(items[j],items[i].start,items[i].start+items[i].dur)))return false;
+    pick[i]=k;pick.length=i+1;return place(i+1)});
+  return place(0);
+}
 const parseDay=v=>{const [y,m,d]=v.split("-").map(Number);return new Date(y,m-1,d).getTime()};
 const bSvc=b=>b.ids.map(i=>svc(i)?svc(i).n:"(removed service)").join(", ");
 const bTot=b=>b.total!=null?b.total:b.ids.reduce((a,i)=>a+(svc(i)?svc(i).p:0),0);
@@ -789,6 +815,7 @@ async function loadAvail(date){
   const byId=new Map(techs.map(t=>[t.id,t.n]));
   for(let i=pubBusy.length-1;i>=0;i--)if(pubBusy[i].date===date)pubBusy.splice(i,1);
   data.busy.forEach(b=>pubBusy.push({date,start:b.start_min,dur:b.end_min-b.start_min,pro:byId.get(b.staff_id)||"",status:"Confirmed"}));
+  (data.unassigned||[]).forEach(b=>pubBusy.push({date,start:b.start_min,dur:b.end_min-b.start_min,pro:"",status:"Confirmed"}));
   return true;
 }
 function setServices(rows){
@@ -986,9 +1013,9 @@ function daySlots(len){
 }
 function wPro(ready){
   const len=wLen(),slots=daySlots(len).filter(x=>x.ok);
-  const why=t=>!techAvail(t,w.date)?"Off this day":!ready?"":w.time!=null&&techBusy(t,w.date,w.time,len)?"Booked at "+fmtT(w.time):!slots.some(x=>!techBusy(t,w.date,x.m,len))?"Fully booked":"";
+  const why=t=>!techAvail(t,w.date)?"Off this day":!ready?"":w.time!=null&&!fits(t,w.date,w.time,len)?"Booked at "+fmtT(w.time):!slots.some(x=>fits(t,w.date,x.m,len))?"Fully booked":"";
   if(ready&&w.pro!=null&&(!proT()||why(proT())))w.pro=null;
-  $("#wpros").innerHTML=`<button type="button" class="pro ${w.pro==null?"on":""}" data-wp="" aria-pressed="${w.pro==null}"><b>Any available</b><small>First open tech</small></button>`+
+  $("#wpros").innerHTML=`<button type="button" class="pro ${w.pro==null?"on":""}" data-wp="" aria-pressed="${w.pro==null}"><b>Any available</b><small>We'll pick for you</small></button>`+
     techs.filter(t=>!t.left).map(t=>{const x=why(t),on=w.pro===t.id;return `<button type="button" class="pro ${on?"on":""}" data-wp="${t.id}" aria-pressed="${on}" ${x||!ready?"disabled":""}><b>${esc(t.n)}</b><small>${esc(x||(!ready?"Checking...":w.time!=null?"Open at "+fmtT(w.time):"Has openings"))}</small></button>`}).join("");
   $("#wprot").innerHTML=$("#wpros .pro.on").innerHTML;
 }
@@ -1003,8 +1030,7 @@ function wTimes(){
   $("#wprodd").hidden=$("#wprol").hidden=dayClosed(w.date);
   if(dayClosed(w.date)){$("#wtimes").innerHTML='<div class="note">We are closed on this day. Please choose another date.</div>';return}
   const len=wLen();
-  const free=(m,t)=>techAvail(t,w.date)&&!techBusy(t,w.date,m,len);
-  const slots=daySlots(len).map(x=>({m:x.m,ok:ready&&x.ok&&techs.some(t=>(w.pro==null||t.id===w.pro)&&free(x.m,t))}));
+  const slots=daySlots(len).map(x=>({m:x.m,ok:ready&&x.ok&&fits(proT(),w.date,x.m,len)}));
   let note=ready?(slots.some(x=>x.ok)?WNOTE:"No open times left. Please try another day or technician."):"Checking open times...";
   if(ready&&w.time!=null&&!slots.some(x=>x.m===w.time&&x.ok)){note=fmtT(w.time)+" is no longer open for this booking. Please pick another time.";w.time=null;wSum()}
   else if(ready&&w.time!=null)note="Tap your time again to clear it and see every technician.";
@@ -1047,7 +1073,7 @@ $("#wconfirm").onclick=async()=>{
   }
   const names=[...w.cart].map(id=>svc(id).n).join(", ");
   $("#cmsg").textContent="Thank you, "+name+".";
-  $("#csum").innerHTML="<b>"+esc(fmtD(w.date))+" at "+esc(fmtT(w.time))+"</b><br>"+esc(names)+"<br>With "+esc(data.staff_name)+"<br>Confirmation code: <b>"+esc(data.code||bCode(data.id))+"</b>";
+  $("#csum").innerHTML="<b>"+esc(fmtD(w.date))+" at "+esc(fmtT(w.time))+"</b><br>"+esc(names)+"<br>With "+esc(data.staff_name||"the first available technician")+"<br>Confirmation code: <b>"+esc(data.code||bCode(data.id))+"</b>";
   $("#cmodal").hidden=false;
   w.cart.clear();w.time=null;w.pro=null;wGrid();wSum();wTimes();
 };
@@ -1079,7 +1105,7 @@ document.addEventListener("click",e=>{
 function bookingRow(b,showDate){
   const acts=b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`
     :b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:"";
-  return `<div class="item"><div class="time-col">${showDate?fmtD(b.date).replace(/^\w+, /,""):fmtT(b.start)}</div><div class="who"><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<span>${esc(bSvc(b))}${b.pro?" with "+esc(b.pro):""}${showDate?" · "+fmtT(b.start):""}${b.phone?" · "+esc(b.phone):""}${b.email?" · "+esc(b.email):""}</span>${b.notes?`<span class="bn">Note: ${esc(b.notes)}</span>`:""}</div><span class="tag ${b.status}">${b.status}</span><div class="actions">${acts}<button class="mini" data-edit="${b.id}">Edit</button></div></div>`;
+  return `<div class="item"><div class="time-col">${showDate?fmtD(b.date).replace(/^\w+, /,""):fmtT(b.start)}</div><div class="who"><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<span>${esc(bSvc(b))}${b.pro?" with "+esc(b.pro):" · needs a tech"}${showDate?" · "+fmtT(b.start):""}${b.phone?" · "+esc(b.phone):""}${b.email?" · "+esc(b.email):""}</span>${b.notes?`<span class="bn">Note: ${esc(b.notes)}</span>`:""}</div><span class="tag ${b.status}">${b.status}</span><div class="actions">${acts}<button class="mini" data-edit="${b.id}">Edit</button></div></div>`;
 }
 function fmtRange(r){return r.from===r.to?fmtD(r.from):fmtD(r.from)+" to "+fmtD(r.to)}
 function renderTechs(){
@@ -1127,7 +1153,7 @@ document.addEventListener("click",async e=>{
   renderTechs();wTimes();
 });
 function renderAdmin(){
-  renderTechs();
+  renderTechs();renderAssign();
   const live=bookings.filter(b=>b.status!=="Cancelled");
   const today=live.filter(b=>b.date===TODAY).sort((a,b)=>a.start-b.start);
   const pend=bookings.filter(b=>b.status==="Pending").sort((a,b)=>a.date-b.date||a.start-b.start);
@@ -1144,6 +1170,26 @@ function renderAdmin(){
   $("#btable").innerHTML=[...bookings].reverse().map(b=>`<tr><td><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<br><small>Code ${bCode(b.id)}</small><br><small>${esc(b.phone||"")}${b.email?" · "+esc(b.email):""}</small>${b.notes?`<br><small class="bn" style="color:var(--gold-deep)">Note: ${esc(b.notes)}</small>`:""}</td><td>${esc(bSvc(b))}</td><td>${fmtD(b.date)}, ${fmtT(b.start)}</td><td>${money(bTot(b))}${plus(b.ids)}</td><td><span class="tag ${b.status}">${b.status}</span></td><td><div class="actions">${b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`:b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:""}<button class="mini" data-edit="${b.id}">Edit</button></div></td></tr>`).join("");
   $("#stable").innerHTML=SERVICES.map((s,i)=>`<tr><td><b>${esc(s.n)}</b>${s.t?`<br><small style="color:var(--steel)">${esc(s.t.length>70?s.t.slice(0,70)+"...":s.t)}</small>`:""}</td><td>${esc(s.c)}</td><td>${esc(price(s))}</td><td>${s.d} min</td><td><button class="tgl ${s.on?"on":""}" data-tg="${s.id}" role="switch" aria-checked="${s.on}" aria-label="Show ${esc(s.n)}"></button></td><td><div class="actions"><button class="mini" data-mv="${s.id}:-1" aria-label="Move up">&uarr;</button><button class="mini" data-mv="${s.id}:1" aria-label="Move down">&darr;</button><button class="mini" data-es="${s.id}">Edit</button></div></td></tr>`).join("");
 }
+const needTech=()=>bookings.filter(b=>!b.pro&&!b.test&&b.date>=TODAY&&["Pending","Confirmed"].includes(b.status)).sort((a,b)=>a.date-b.date||a.start-b.start);
+function renderAssign(){
+  const un=needTech(),bd=$("#unBadge");bd.textContent=un.length;bd.style.display=un.length?"":"none";
+  if($("#unList").contains(document.activeElement)&&document.activeElement.tagName==="SELECT")return;
+  const kept={};document.querySelectorAll("#unList select").forEach(s=>kept[s.dataset.un]=s.value);
+  $("#unList").innerHTML=un.length?un.map(b=>{
+    const opts=techs.filter(t=>!t.left).map(t=>{const off=techOff(t,b.date),o=off?null:bookings.find(x=>x.id!==b.id&&x.pro===t.n&&x.date===b.date&&["Pending","Confirmed"].includes(x.status)&&x.start<b.start+b.dur&&b.start<x.start+x.dur);
+      return {t,why:off?"off this day":o?"booked at "+fmtT(o.start):""}});
+    return `<div class="item unrow"><div class="time-col" style="width:84px">${esc(fmtD(b.date))}<br>${fmtT(b.start)}</div><div class="who"><b>${esc(b.name)}</b><span>${esc(bSvc(b))} · ${b.dur} min${b.phone?" · "+esc(b.phone):""}</span>${b.notes?`<span class="bn">Note: ${esc(b.notes)}</span>`:""}</div><div class="actions"><select data-un="${esc(b.id)}" aria-label="Technician for ${esc(b.name)}"><option value="">Choose a tech</option>${opts.map(({t,why})=>`<option value="${t.id}" ${why?"disabled":""} ${!why&&String(t.id)===kept[b.id]?"selected":""}>${esc(t.n)}${why?" ("+esc(why)+")":""}</option>`).join("")}</select><button class="mini" data-give="${esc(b.id)}">Assign</button></div></div>`}).join(""):`<div class="empty">Every booking has a technician.</div>`;
+}
+document.addEventListener("click",async e=>{
+  const g=e.target.closest("[data-give]");if(!g)return;
+  const b=bookings.find(x=>x.id===g.dataset.give),s=[...document.querySelectorAll("#unList select")].find(x=>x.dataset.un===g.dataset.give);
+  const t=s&&techs.find(x=>String(x.id)===s.value);
+  if(!b)return;if(!t){toast("Choose a technician first.");s&&s.focus();return}
+  g.disabled=true;
+  const {data,error}=await sb.from("bookings").update({staff_id:t.id}).eq("id",b.id).select("id");
+  if(error||!data||!data.length){g.disabled=false;toast(error&&error.code==="23P01"?t.n+" was just booked at that time. Please pick someone else.":"That was not saved. Please try again.");if(error&&error.code==="23P01")loadOwner();return}
+  b.pro=t.n;b.sid=t.id;renderAdmin();wTimes();toast(b.name+" is now with "+t.n+".");
+});
 /* ---- calendar: week or by-technician, drag to move, click to edit ---- */
 const CAL0=480,CAL1=1260;
 const TCOL=["#7d848e","#8a6a2b","#587566","#a2691a","#5b6f9c","#9c5b7a"];
