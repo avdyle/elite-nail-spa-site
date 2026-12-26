@@ -466,7 +466,7 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
           <div class="note" id="whint" style="color:var(--gold-deep);font-weight:600"></div>
           <div class="note">No payment is taken online. We will confirm your appointment by phone or text.</div>
           <div class="ok" id="wok" hidden></div>
-          <div class="cmodal" id="cmodal" hidden role="dialog" aria-modal="true" aria-labelledby="cmt"><div class="cbox"><div class="ccheck">&#10003;</div><h3 id="cmt">Request received</h3><p id="cmsg"></p><div class="csum" id="csum"></div><p class="note">We will contact you to confirm your appointment. Need to change it? Call 410-571-8511.</p><button class="btn" id="cdone" style="width:100%">Done</button></div></div>
+          <div class="cmodal" id="cmodal" hidden role="dialog" aria-modal="true" aria-labelledby="cmt"><div class="cbox"><div class="ccheck">&#10003;</div><h3 id="cmt">Request received</h3><p id="cmsg"></p><div class="csum" id="csum"></div><p class="note">We'll email you when it's confirmed. Need to change it? Call 410-571-8511.</p><button class="btn" id="cdone" style="width:100%">Done</button></div></div>
         </div>
       </div>
     </div>
@@ -611,7 +611,11 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
           <div class="field"><label for="sAbout1">About us, first paragraph</label><textarea id="sAbout1" rows="3" maxlength="1200"></textarea></div>
           <div class="field"><label for="sAbout2">About us, second paragraph</label><textarea id="sAbout2" rows="3" maxlength="1200"></textarea></div>
           <h3 style="margin-top:14px">Booking rules</h3>
-          <div class="bgrid"><div class="field"><label for="sOpens">Customers can book from</label><input id="sOpens" type="date"></div><div class="field"><label for="sMaxd">How many days ahead (1 to 730)</label><input id="sMaxd" type="number" min="1" max="730"></div></div>
+          <div class="bgrid"><div class="field"><label for="sOpens">Customers can book from</label><input id="sOpens" type="date"></div><div class="field"><label for="sMaxd">How many days ahead (1 to 730)</label><input id="sMaxd" type="number" min="1" max="730"></div><div class="field"><label for="sCut">Customers can cancel online until this many hours before</label><input id="sCut" type="number" min="0" max="168"></div></div>
+          <h3 style="margin-top:14px">Booking emails</h3>
+          <div class="field"><label for="sAlert">Send new booking alerts to (up to 5 emails, separated by commas)</label><input id="sAlert" maxlength="800" autocomplete="off"></div>
+          <div class="field"><label for="sReply">When a customer replies to an email, it goes to</label><input id="sReply" type="email" maxlength="160"></div>
+          <p class="note">Only owners can see these two.</p>
           <div class="note" id="siteErr" role="alert" style="color:var(--bad);min-height:16px"></div>
           <div class="brow"><button class="btn" type="submit" style="flex:none;padding:10px 22px">Save changes</button></div>
         </form>
@@ -1291,11 +1295,14 @@ document.addEventListener("click",async e=>{
 
 /* ---- site settings, hours, closed dates ---- */
 const minToTime=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+let PRIV=null;
+async function loadPriv(){const {data}=await sb.from("owner_settings").select("alert_emails,reply_to").eq("id",1).maybeSingle();PRIV=data||null;if(PRIV){$("#sAlert").value=PRIV.alert_emails.join(", ");$("#sReply").value=PRIV.reply_to}}
 function renderSite(){
+  loadPriv();
   const g=SET||{};
   $("#sName").value=g.business_name||"";$("#sPhone").value=g.phone||"";$("#sEmail").value=g.email||"";$("#sAddr1").value=g.address_line1||"";$("#sAddr2").value=g.address_line2||"";
   $("#sEye").value=g.hero_eyebrow||"";$("#sTitle").value=g.hero_title||"";$("#sWalk").value=g.walkin_text==null?"":g.walkin_text;$("#sHero").value=g.hero_text||"";$("#sAbout1").value=g.about_1||"";$("#sAbout2").value=g.about_2||"";
-  $("#sOpens").value=g.booking_opens_on||"";$("#sMaxd").value=g.max_days_ahead||365;
+  $("#sOpens").value=g.booking_opens_on||"";$("#sMaxd").value=g.max_days_ahead||365;$("#sCut").value=g.cancel_cutoff_hours??2;
   $("#hoursRows").innerHTML=[1,2,3,4,5,6,0].map(d=>{const h=HOURS[d];return `<div class="mrow" style="margin:6px 0;flex-wrap:wrap"><b style="width:100px">${DNAMES[d]}</b><input type="time" step="1800" min="08:00" max="21:00" id="ho${d}" value="${minToTime(h.o)}" style="width:auto"><span>to</span><input type="time" step="1800" min="08:00" max="21:00" id="hc${d}" value="${minToTime(h.c)}" style="width:auto"><label class="sli" style="margin:0 0 0 8px"><input type="checkbox" id="hx${d}" ${h.x?"checked":""}> Closed</label></div>`}).join("");
   $("#closureList").innerHTML=CLOSURES.length?CLOSURES.map(c=>`<div class="item"><div class="time-col" style="width:110px">${esc(fmtD(parseDay(c.on_date)))}</div><div class="who"><b>${esc(c.reason||"Closed")}</b></div><div class="actions"><button class="mini" data-cx="${esc(c.on_date)}">Remove</button></div></div>`).join(""):'<div class="empty">No closed dates.</div>';
 }
@@ -1303,10 +1310,16 @@ $("#siteForm").onsubmit=async e=>{
   e.preventDefault();const err=$("#siteErr");err.textContent="";
   const maxd=parseInt($("#sMaxd").value,10);
   if(!$("#sOpens").value||!(maxd>=1&&maxd<=730)){err.textContent="Choose when booking opens and a number of days from 1 to 730.";return}
-  const row={business_name:$("#sName").value.trim(),phone:$("#sPhone").value.trim(),email:$("#sEmail").value.trim(),address_line1:$("#sAddr1").value.trim(),address_line2:$("#sAddr2").value.trim(),hero_eyebrow:$("#sEye").value.trim(),hero_title:$("#sTitle").value.trim(),walkin_text:$("#sWalk").value.trim(),hero_text:$("#sHero").value.trim(),about_1:$("#sAbout1").value.trim(),about_2:$("#sAbout2").value.trim(),booking_opens_on:$("#sOpens").value,max_days_ahead:maxd,updated_at:new Date().toISOString()};
+  const cut=Number($("#sCut").value),okMail=x=>/^[^@\s,]+@[^@\s,]+\.[^@\s,]+$/.test(x);
+  if($("#sCut").value===""||!Number.isInteger(cut)||cut<0||cut>168){err.textContent="Choose a cancel time from 0 to 168 hours.";return}
+  const alerts=[...new Set($("#sAlert").value.split(/[\s,;]+/).filter(Boolean))],reply=$("#sReply").value.trim();
+  if(PRIV&&(alerts.length>5||!alerts.every(okMail)||(reply&&!okMail(reply)))){err.textContent="Check the booking email addresses. You can list up to 5.";return}
+  const row={business_name:$("#sName").value.trim(),phone:$("#sPhone").value.trim(),email:$("#sEmail").value.trim(),address_line1:$("#sAddr1").value.trim(),address_line2:$("#sAddr2").value.trim(),hero_eyebrow:$("#sEye").value.trim(),hero_title:$("#sTitle").value.trim(),walkin_text:$("#sWalk").value.trim(),hero_text:$("#sHero").value.trim(),about_1:$("#sAbout1").value.trim(),about_2:$("#sAbout2").value.trim(),booking_opens_on:$("#sOpens").value,max_days_ahead:maxd,cancel_cutoff_hours:cut,updated_at:new Date().toISOString()};
   const {data,error}=await sb.from("site_settings").update(row).eq("id",1).select("*");
   if(error||!data||!data.length){err.textContent="Could not save. Please try again.";return}
-  applySettings(data[0]);refreshBooking();toast("Saved. The website is updated.");
+  applySettings(data[0]);refreshBooking();
+  if(PRIV){const q=await sb.from("owner_settings").update({alert_emails:alerts,reply_to:reply}).eq("id",1).select("id");if(q.error||!q.data||!q.data.length){err.textContent="The website was saved, but the booking emails were not. Please try again.";return}}
+  toast("Saved. The website is updated.");
 };
 $("#hoursForm").onsubmit=async e=>{
   e.preventDefault();const err=$("#hoursErr");err.textContent="";
