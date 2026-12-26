@@ -675,7 +675,9 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
 
       <section class="adm" id="a-bookings">
         <div class="head"><div><h2>All bookings</h2><p>Newest bookings first.</p></div><div class="actions"><button class="btn" id="newB2" style="padding:8px 16px;font-size:12.5px">New booking</button></div></div>
-        <div class="panelbox"><table><thead><tr><th>Client</th><th>Services</th><th>When</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="btable"></tbody></table></div>
+        <div class="field" style="margin:0 0 12px;max-width:440px"><label for="bq">Search bookings</label><input id="bq" type="search" placeholder="Code, name or phone number" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"></div>
+        <p class="note" id="bqn" role="status" style="margin:0 0 10px" hidden></p>
+        <div class="panelbox" style="overflow-x:auto"><table><thead><tr><th>Client</th><th>Services</th><th>When</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="btable"></tbody></table></div>
       </section>
 
       <section class="adm" id="a-techs">
@@ -1217,6 +1219,13 @@ document.addEventListener("click",async e=>{
   }
   renderTechs();wTimes();
 });
+function findBookings(q){
+  q=q.trim().toLowerCase();if(!q)return [...bookings];
+  const flat=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d"),words=flat(q).split(/\s+/);
+  const local=s=>String(s||"").replace(/\D/g,"").replace(/^1(?=\d{10}$)/,""),dg=/^[\d\s()+.\-]+$/.test(q)?local(q):"",code=q.replace(/[^0-9a-z]/g,"").toUpperCase();
+  return bookings.filter(b=>words.every(x=>flat(b.name).includes(x))||(dg.length>=3&&local(b.phone).includes(dg))||(code.length>=3&&/^[0-9A-F]+$/.test(code)&&bCode(b.id).startsWith(code)));
+}
+$("#bq").addEventListener("input",()=>renderAdmin());
 function renderAdmin(){
   renderTechs();renderAssign();
   const live=bookings.filter(b=>b.status!=="Cancelled");
@@ -1232,7 +1241,9 @@ function renderAdmin(){
   const next=[...pend,...live.filter(b=>b.date>TODAY&&b.status==="Confirmed").sort((a,b)=>a.date-b.date||a.start-b.start)].slice(0,8);
   $("#pendList").innerHTML=next.length?next.map(b=>bookingRow(b,true)).join(""):`<div class="empty">No upcoming bookings yet.</div>`;
   renderCal();
-  $("#btable").innerHTML=[...bookings].reverse().map(b=>`<tr><td><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<br><small>Code ${bCode(b.id)}</small><br><small>${esc(b.phone||"")}${b.email?" · "+esc(b.email):""}</small>${b.notes?`<br><small class="bn" style="color:var(--gold-deep)">Note: ${esc(b.notes)}</small>`:""}</td><td>${esc(bSvc(b))}</td><td>${fmtD(b.date)}, ${fmtT(b.start)}</td><td>${money(bTot(b))}${plus(b.ids)}</td><td><span class="tag ${b.status}">${b.status}</span></td><td><div class="actions">${b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`:b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:""}<button class="mini" data-edit="${b.id}">Edit</button></div></td></tr>`).join("");
+  const hits=findBookings($("#bq").value);
+  $("#bqn").hidden=!$("#bq").value.trim();$("#bqn").textContent=hits.length?hits.length+(hits.length===1?" booking found.":" bookings found."):"No bookings match. Check the spelling, or try the phone number.";
+  $("#btable").innerHTML=hits.reverse().map(b=>`<tr><td><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<br><small>Code ${bCode(b.id)}</small><br><small>${esc(b.phone||"")}${b.email?" · "+esc(b.email):""}</small>${b.notes?`<br><small class="bn" style="color:var(--gold-deep)">Note: ${esc(b.notes)}</small>`:""}</td><td>${esc(bSvc(b))}</td><td>${fmtD(b.date)}, ${fmtT(b.start)}</td><td>${money(bTot(b))}${plus(b.ids)}</td><td><span class="tag ${b.status}">${b.status}</span></td><td><div class="actions">${b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`:b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:""}<button class="mini" data-edit="${b.id}">Edit</button></div></td></tr>`).join("");
   $("#stable").innerHTML=SERVICES.map((s,i)=>`<tr><td><b>${esc(s.n)}</b>${s.t?`<br><small style="color:var(--steel)">${esc(s.t.length>70?s.t.slice(0,70)+"...":s.t)}</small>`:""}</td><td>${esc(s.c)}</td><td>${esc(price(s))}</td><td>${s.d} min</td><td><button class="tgl ${s.on?"on":""}" data-tg="${s.id}" role="switch" aria-checked="${s.on}" aria-label="Show ${esc(s.n)}"></button></td><td><div class="actions"><button class="mini" data-mv="${s.id}:-1" aria-label="Move up">&uarr;</button><button class="mini" data-mv="${s.id}:1" aria-label="Move down">&darr;</button><button class="mini" data-es="${s.id}">Edit</button></div></td></tr>`).join("");
 }
 const needTech=()=>bookings.filter(b=>!b.pro&&!b.test&&b.date>=TODAY&&["Pending","Confirmed"].includes(b.status)).sort((a,b)=>a.date-b.date||a.start-b.start);
