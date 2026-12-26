@@ -107,6 +107,18 @@ body.dev .screen{border-radius:16px;border:1px solid var(--silver);box-shadow:0 
 .time{border:1px solid var(--silver);border-radius:12px;padding:10px 0;font-size:13px;font-weight:600;text-align:center}
 .time.on{background:var(--graphite);color:#fff;border-color:var(--graphite)}
 .time[disabled]{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.prodd{position:relative;margin:6px 0 16px}
+.prob{width:100%;display:flex;align-items:center;gap:10px;border:1px solid var(--silver);border-radius:12px;background:var(--paper);padding:10px 16px;text-align:left;font-size:14px;line-height:1.3}
+.prob>span{flex:1;min-width:0}.prob b{font-weight:600;display:block}.prob small{font-size:12px;color:var(--steel)}
+.prob svg{flex:none;transition:transform .15s}.prob[aria-expanded=true]{border-color:var(--graphite)}.prob[aria-expanded=true] svg{transform:rotate(180deg)}
+.pros{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:8px;position:absolute;z-index:4;left:0;right:0;top:calc(100% + 6px);padding:10px;background:var(--paper);border:1px solid var(--silver);border-radius:14px;box-shadow:0 14px 34px rgba(20,24,30,.16)}
+.pros[hidden]{display:none}
+.pro{border:1px solid var(--silver);border-radius:12px;padding:9px 10px;font-size:13px;font-weight:600;text-align:left;line-height:1.3;background:var(--paper)}
+.pro small{display:block;font-size:11px;font-weight:500;color:var(--steel)}
+.pro.on{background:var(--graphite);color:#fff;border-color:var(--graphite)}.pro.on small{color:#d5d8dd}
+.pro[disabled]{background:var(--mist);color:var(--steel);cursor:not-allowed}.pro[disabled] b{text-decoration:line-through;font-weight:600}
+.pro b{font-weight:600}
+.flab{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--steel);margin-top:4px}
 .field{display:grid;gap:5px;margin-top:12px}
 .field.req label::after{content:" *";color:#d12a2a;font-size:15px;font-weight:700;letter-spacing:0}
 .field label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--steel);font-weight:700}
@@ -223,6 +235,8 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 .tgl::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
 .tgl.on{background:var(--graphite)}.tgl.on::after{left:19px}
 .adm{display:none}.adm.on{display:block}
+.unrow select{border:1px solid var(--silver);border-radius:10px;background:var(--paper);padding:8px 10px;font-size:13px;max-width:210px}
+@media (max-width:700px){.unrow{flex-wrap:wrap}.unrow .actions{width:100%}.unrow select{flex:1 1 0;width:0;min-width:0;max-width:none;font-size:16px}}
 @media (max-width:1000px){.hero{grid-template-columns:1fr}.hero .panel{justify-self:start}.grid{grid-template-columns:repeat(2,1fr)}.bookwrap,.two{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.nav nav a{display:none}}
 
 .slider{position:relative;margin:0 calc(-1*var(--pr)) 0 calc(-1*var(--pl))}
@@ -381,7 +395,7 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
 /* ---- owner back end: phones and tablets ---- */
 @media (max-width:900px){
   .admin{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
-  .side{flex-direction:row;align-items:center;gap:6px;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity}
+  .side{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line)}
   .side::-webkit-scrollbar{display:none}
   .side .logo{display:none}
   .side .me{margin:0 0 0 auto;padding:0;font-size:0;flex:none;display:flex}
@@ -493,14 +507,19 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
     </div>
 
     <div class="sec" data-home id="book">
-      <h2>Book your visit</h2><p class="sub">Choose a date and time. Open seven days a week.</p>
+      <h2>Book your visit</h2><p class="sub">Choose a date, a technician and a time.</p>
       <div class="bookwrap">
         <div class="card">
           <h3>Date and time</h3>
           <div class="field" style="margin-top:0"><label for="wmonth">Date</label><div class="mrow"><select id="wmonth"></select><button class="arr" id="wprev" type="button" aria-label="Previous 7 days">&#8249;</button><button class="arr" id="wnext" type="button" aria-label="Next 7 days">&#8250;</button></div></div>
           <div class="strip" id="wstrip" role="listbox" aria-label="Choose a day, swipe sideways for more days"></div>
           <p class="note" style="margin:6px 0 12px">Swipe sideways to see more days.</p>
-          <div class="times" id="wtimes"></div>
+          <div class="flab" id="wprol">Nail technician</div>
+          <div class="prodd" id="wprodd"><button type="button" class="prob" id="wprob" aria-expanded="false" aria-controls="wpros" aria-describedby="wprol"><span id="wprot"><b>Any available</b><small>We'll pick for you</small></span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 5 7 9.5 11.5 5"/></svg></button>
+          <div class="pros" id="wpros" role="group" aria-labelledby="wprol" hidden></div></div>
+          <div class="flab" id="wtimel">Time</div>
+          <div class="times" id="wtimes" role="group" aria-labelledby="wtimel" style="margin-top:6px"></div>
+          <p class="note" id="wtnote" role="status" style="margin-top:10px">Crossed-out times and technicians are already booked.</p>
         </div>
         <div class="card">
           <h3>Your booking</h3>
@@ -509,13 +528,12 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
           <div class="field req"><label for="wem">Email</label><input id="wem" type="email" inputmode="email" autocomplete="email" maxlength="160" required aria-required="true"></div>
           <div class="field req"><label for="wph">Phone</label><input id="wph" inputmode="tel" autocomplete="tel" required aria-required="true"></div>
           <div class="field"><label for="wnt">Notes (optional)</label><textarea id="wnt" rows="2" maxlength="500" placeholder="Anything we should know?"></textarea></div>
-          <div class="field"><label for="wpro">Professional</label><select id="wpro"><option>Any professional</option></select></div>
-          <div style="margin-top:16px"><button class="btn" id="wconfirm" style="width:100%">Request booking</button></div>
+          <div style="margin-top:16px"><button class="btn" id="wconfirm" style="width:100%">Book appointment</button></div>
           <div class="note" id="werr" role="alert" style="color:var(--bad)"></div>
           <div class="note" id="whint" style="color:var(--gold-deep);font-weight:600"></div>
-          <div class="note">No payment is taken online. We will confirm your appointment by phone or text.</div>
+          <div class="note">No payment is taken online. You're booked right away, and we email your confirmation.</div>
           <div class="ok" id="wok" hidden></div>
-          <div class="cmodal" id="cmodal" hidden role="dialog" aria-modal="true" aria-labelledby="cmt"><div class="cbox"><div class="ccheck">&#10003;</div><h3 id="cmt">Request received</h3><p id="cmsg"></p><div class="csum" id="csum"></div><p class="note">We will contact you to confirm your appointment. Need to change it? Call 410-571-8511.</p><button class="btn" id="cdone" style="width:100%">Done</button></div></div>
+          <div class="cmodal" id="cmodal" hidden role="dialog" aria-modal="true" aria-labelledby="cmt"><div class="cbox"><div class="ccheck">&#10003;</div><h3 id="cmt">You're booked</h3><p id="cmsg"></p><div class="csum" id="csum"></div><p class="note">We emailed your confirmation. You can cancel from the link in it. Need to change it? Call 410-571-8511.</p><button class="btn" id="cdone" style="width:100%">Done</button></div></div>
         </div>
       </div>
     </div>
@@ -608,6 +626,7 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
       <div class="logo">Elite Nail &amp; Spa<small>Owner</small></div>
       <button class="on" data-adm="overview"><span class="l">Overview</span></button>
       <button data-adm="calendar"><span class="l">Calendar</span></button>
+      <button data-adm="assign"><span class="l">Needs a tech</span><span class="badge" id="unBadge" style="display:none">0</span></button>
       <button data-adm="bookings"><span class="l">Bookings</span><span class="badge" id="pendBadge">0</span></button>
       <button data-adm="techs"><span class="l">Technicians</span></button>
       <button data-adm="services"><span class="l">Services</span></button>
@@ -621,7 +640,7 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
         <div class="tiles" id="tiles"></div>
         <div class="two">
           <div class="panelbox"><h3>Today's schedule</h3><div id="todayList"></div></div>
-          <div class="panelbox"><h3>Needs your answer</h3><div id="pendList"></div></div>
+          <div class="panelbox"><h3>Coming up</h3><div id="pendList"></div></div>
         </div>
       </section>
 
@@ -632,8 +651,14 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
         <div class="panelbox" style="margin-top:16px"><h3>Bookings and notes in this view</h3><div id="calnotes"></div></div>
       </section>
 
+      <section class="adm" id="a-assign">
+        <div class="head"><div><h2>Needs a tech</h2><p>These customers picked "Any available". They are already booked. Choose who does each one.</p></div></div>
+        <div class="panelbox" id="unList"></div>
+        <p class="note">A technician who is off or already booked at that time can't be picked. One spot is always kept open for each booking here.</p>
+      </section>
+
       <section class="adm" id="a-bookings">
-        <div class="head"><div><h2>All bookings</h2><p>Newest requests first.</p></div><div class="actions"><button class="btn" id="newB2" style="padding:8px 16px;font-size:12.5px">New booking</button></div></div>
+        <div class="head"><div><h2>All bookings</h2><p>Newest bookings first.</p></div><div class="actions"><button class="btn" id="newB2" style="padding:8px 16px;font-size:12.5px">New booking</button></div></div>
         <div class="panelbox"><table><thead><tr><th>Client</th><th>Services</th><th>When</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="btable"></tbody></table></div>
       </section>
 
@@ -660,7 +685,11 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
           <div class="field"><label for="sAbout1">About us, first paragraph</label><textarea id="sAbout1" rows="3" maxlength="1200"></textarea></div>
           <div class="field"><label for="sAbout2">About us, second paragraph</label><textarea id="sAbout2" rows="3" maxlength="1200"></textarea></div>
           <h3 style="margin-top:14px">Booking rules</h3>
-          <div class="bgrid"><div class="field"><label for="sOpens">Customers can book from</label><input id="sOpens" type="date"></div><div class="field"><label for="sMaxd">How many days ahead (1 to 730)</label><input id="sMaxd" type="number" min="1" max="730"></div></div>
+          <div class="bgrid"><div class="field"><label for="sOpens">Customers can book from</label><input id="sOpens" type="date"></div><div class="field"><label for="sMaxd">How many days ahead (1 to 730)</label><input id="sMaxd" type="number" min="1" max="730"></div><div class="field"><label for="sCut">Customers can cancel online until this many hours before</label><input id="sCut" type="number" min="0" max="168"></div></div>
+          <h3 style="margin-top:14px">Booking emails</h3>
+          <div class="field"><label for="sAlert">Send new booking alerts to (up to 5 emails, separated by commas)</label><input id="sAlert" maxlength="800" autocomplete="off"></div>
+          <div class="field"><label for="sReply">When a customer replies to an email, it goes to</label><input id="sReply" type="email" maxlength="160"></div>
+          <p class="note">Only owners can see these two.</p>
           <div class="note" id="siteErr" role="alert" style="color:var(--bad);min-height:16px"></div>
           <div class="brow"><button class="btn" type="submit" style="flex:none;padding:10px 22px">Save changes</button></div>
         </form>
@@ -801,6 +830,24 @@ const techOff=(t,date)=>t.off.some(r=>date>=r.from&&date<=r.to)||offMap.get(t.id
 const techAvail=(t,date)=>!t.left&&!techOff(t,date);
 const busyList=()=>isOwner?bookings.filter(b=>!b.test):pubBusy;
 const techBusy=(t,date,m,len)=>busyList().some(b=>b.pro===t.n&&b.date===date&&b.status!=="Cancelled"&&b.start<m+len&&m<b.start+b.dur);
+const bCode=id=>String(id).replace(/-/g,"").slice(0,6).toUpperCase();
+/* "Any available" bookings have no technician yet. fits() checks that every one of them, plus the new booking, can still get a free technician. */
+function fits(t,date,m,len){
+  const live=busyList().filter(b=>b.date===date&&!["Cancelled","No show"].includes(b.status)),on=techs.filter(x=>techAvail(x,date));
+  const hit=(b,s,e)=>b.start<e&&s<b.start+b.dur;
+  if(t&&(!on.includes(t)||techBusy(t,date,m,len)))return false;
+  const un=live.filter(b=>!b.pro);let lo=m,hi=m+len,go=true;
+  while(go){go=false;un.forEach(b=>{if(hit(b,lo,hi)&&(b.start<lo||b.start+b.dur>hi)){lo=Math.min(lo,b.start);hi=Math.max(hi,b.start+b.dur);go=true}})}
+  const items=un.filter(b=>hit(b,lo,hi)).map(b=>({start:b.start,dur:b.dur}));
+  if(!t)items.push({start:m,dur:len});
+  items.sort((a,b)=>a.start-b.start);
+  const ok=items.map(i=>on.map(x=>!live.some(b=>b.pro===x.n&&hit(b,i.start,i.start+i.dur))&&!(x===t&&hit(i,m,m+len))));
+  const pick=[];let steps=0;
+  const place=i=>i===items.length||on.some((x,k)=>{
+    if(++steps>3000||!ok[i][k]||pick.some((p,j)=>j<i&&p===k&&hit(items[j],items[i].start,items[i].start+items[i].dur)))return false;
+    pick[i]=k;pick.length=i+1;return place(i+1)});
+  return place(0);
+}
 const parseDay=v=>{const [y,m,d]=v.split("-").map(Number);return new Date(y,m-1,d).getTime()};
 const bSvc=b=>b.ids.map(i=>svc(i)?svc(i).n:"(removed service)").join(", ");
 const bTot=b=>b.total!=null?b.total:b.ids.reduce((a,i)=>a+(svc(i)?svc(i).p:0),0);
@@ -817,6 +864,7 @@ async function loadAvail(date){
   const byId=new Map(techs.map(t=>[t.id,t.n]));
   for(let i=pubBusy.length-1;i>=0;i--)if(pubBusy[i].date===date)pubBusy.splice(i,1);
   data.busy.forEach(b=>pubBusy.push({date,start:b.start_min,dur:b.end_min-b.start_min,pro:byId.get(b.staff_id)||"",status:"Confirmed"}));
+  (data.unassigned||[]).forEach(b=>pubBusy.push({date,start:b.start_min,dur:b.end_min-b.start_min,pro:"",status:"Confirmed"}));
   return true;
 }
 function setServices(rows){
@@ -946,7 +994,8 @@ document.querySelectorAll(".switch button").forEach(b=>b.onclick=()=>{
 });
 
 /* ---- website ---- */
-const w={cat:"Manicures",cart:new Set(),open:new Set(),date:null,time:null};
+const w={cat:"Manicures",cart:new Set(),open:new Set(),date:null,time:null,pro:null};
+const proT=()=>w.pro==null?null:techs.find(t=>t.id===w.pro)||null;
 function wCats(){$("#wcats").innerHTML=CATS.map(c=>`<button class="chip ${c===w.cat?"on":""}" data-wc="${esc(c)}">${esc(c)}</button>`).join("")}
 function wGrid(){
   $("#wgrid").innerHTML=SERVICES.filter(s=>s.on&&(w.cat==="All"||s.c===w.cat)).map(s=>{const sel=w.cart.has(s.id);
@@ -956,7 +1005,7 @@ const wMins=()=>[...w.cart].reduce((a,i)=>a+svc(i).d,0),wTot=()=>[...w.cart].red
 function wSum(){
   const ids=[...w.cart];
   $("#wsum").innerHTML=ids.length?ids.map(i=>`<div><span>${esc(svc(i).n)}</span><span>${esc(price(svc(i)))}</span></div>`).join("")
-   +`<div><span>${w.date?fmtD(w.date):"Pick a date"}</span><span>${w.time!=null?fmtT(w.time):"Pick a time"}</span></div><div class="tot"><span>Total${ids.every(i=>svc(i).m)?`, ${wMins()} min`:""}</span><span>${money(wTot())}${plus(ids)}</span></div>`
+   +`<div><span>${w.date?fmtD(w.date):"Pick a date"}</span><span>${w.time!=null?fmtT(w.time):"Pick a time"}</span></div><div><span>Technician</span><span>${esc(proT()?proT().n:"Any available")}</span></div><div class="tot"><span>Total${ids.every(i=>svc(i).m)?`, ${wMins()} min`:""}</span><span>${money(wTot())}${plus(ids)}</span></div>`
    :`<div class="empty" style="color:var(--steel)">Select at least one service above.</div>`;
   $("#whint").textContent=!ids.length?"Select a service above to continue.":w.time==null?"Pick a date and a time to continue.":""
 }
@@ -1005,34 +1054,52 @@ document.getElementById("wmonth").addEventListener("change",e=>{
   w.date=firstOpenFrom(Math.max(BOOKMIN,new Date(first.getFullYear(),first.getMonth(),1).getTime()));
   w.time=null;wDates();wSum();
 });
-function wPro(){
-  const sel=$("#wpro"),cur=sel.value;
-  sel.innerHTML="<option>Any professional</option>"+techs.filter(t=>!t.left).map(t=>{const ok=techAvail(t,w.date);return `<option value="${esc(t.n)}" ${ok?"":"disabled"}>${esc(t.n)}${ok?"":" (not working that day)"}</option>`}).join("");
-  const keep=[...sel.options].find(o=>o.value===cur&&!o.disabled);
-  sel.value=keep?cur:"Any professional";
+const wLen=()=>Math.max(30,wMins()||0);
+function daySlots(len){
+  const [h0,h1]=hrs(w.date),now=new Date().getHours()*60+new Date().getMinutes(),out=[];
+  for(let m=h0;m<h1;m+=30)out.push({m,ok:m+len<=h1&&!(w.date===TODAY&&m<=now)});
+  return out;
 }
+function wPro(ready){
+  const len=wLen(),slots=daySlots(len).filter(x=>x.ok);
+  const why=t=>!techAvail(t,w.date)?"Off this day":!ready?"":w.time!=null&&!fits(t,w.date,w.time,len)?"Booked at "+fmtT(w.time):!slots.some(x=>fits(t,w.date,x.m,len))?"Fully booked":"";
+  if(ready&&w.pro!=null&&(!proT()||why(proT())))w.pro=null;
+  $("#wpros").innerHTML=`<button type="button" class="pro ${w.pro==null?"on":""}" data-wp="" aria-pressed="${w.pro==null}"><b>Any available</b><small>We'll pick for you</small></button>`+
+    techs.filter(t=>!t.left).map(t=>{const x=why(t),on=w.pro===t.id;return `<button type="button" class="pro ${on?"on":""}" data-wp="${t.id}" aria-pressed="${on}" ${x||!ready?"disabled":""}><b>${esc(t.n)}</b><small>${esc(x||(!ready?"Checking...":w.time!=null?"Open at "+fmtT(w.time):"Has openings"))}</small></button>`}).join("");
+  $("#wprot").innerHTML=$("#wpros .pro.on").innerHTML;
+}
+const proOpen=on=>{$("#wpros").hidden=!on;$("#wprob").setAttribute("aria-expanded",on)};
+$("#wprob").onclick=()=>proOpen($("#wpros").hidden);
+document.addEventListener("click",e=>{if(!$("#wpros").hidden&&!e.target.closest("#wprodd")&&e.target.isConnected)proOpen(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#wpros").hidden){proOpen(false);$("#wprob").focus()}});
+const WNOTE="Crossed-out times and technicians aren't open for this booking.";
 function wTimes(){
-  if(!isOwner&&!availOk[w.date]){availOk[w.date]="loading";loadAvail(w.date).then(ok=>{availOk[w.date]=ok?"done":null;if(ok)wTimes()})}
+  if(!isOwner&&!availOk[w.date]){const d=w.date;availOk[d]="loading";loadAvail(d).then(ok=>{availOk[d]=ok?"done":null;if(ok)wTimes();else if(d===w.date)$("#wtnote").textContent="We could not check open times. Please call us at 410-571-8511."})}
   const ready=isOwner||availOk[w.date]==="done";
-  wPro();
+  $("#wprodd").hidden=$("#wprol").hidden=dayClosed(w.date);
   if(dayClosed(w.date)){$("#wtimes").innerHTML='<div class="note">We are closed on this day. Please choose another date.</div>';return}
-  const pro=$("#wpro").value,len=Math.max(30,wMins()||0);
-  const pool=techs.filter(t=>techAvail(t,w.date)&&(pro==="Any professional"||t.n===pro));
-  const out=[];const [h0,h1]=hrs(w.date);for(let m=h0;m<h1;m+=30)out.push(m);
-  $("#wtimes").innerHTML=out.map((m,i)=>{const nowMin=new Date().getHours()*60+new Date().getMinutes();const taken=!ready||!pool.some(t=>!techBusy(t,w.date,m,len))||(w.date===TODAY&&m<=nowMin);
-    return `<button class="time ${w.time===m?"on":""}" data-wt="${m}" ${taken?"disabled":""}>${fmtT(m)}</button>`}).join("");
+  const len=wLen();
+  const slots=daySlots(len).map(x=>({m:x.m,ok:ready&&x.ok&&fits(proT(),w.date,x.m,len)}));
+  let note=ready?(slots.some(x=>x.ok)?WNOTE:"No open times left. Please try another day or technician."):"Checking open times...";
+  if(ready&&w.time!=null&&!slots.some(x=>x.m===w.time&&x.ok)){note=fmtT(w.time)+" is no longer open for this booking. Please pick another time.";w.time=null;wSum()}
+  else if(ready&&w.time!=null)note="Tap your time again to clear it and see every technician.";
+  wPro(ready);
+  $("#wtimes").innerHTML=slots.map(x=>`<button type="button" class="time ${w.time===x.m?"on":""}" data-wt="${x.m}" aria-pressed="${w.time===x.m}" ${x.ok?"":"disabled"}>${fmtT(x.m)}</button>`).join("");
+  $("#wtnote").textContent=note;
 }
+/* keep open times fresh while someone is choosing */
+setInterval(()=>{if(isOwner||document.visibilityState!=="visible"||!$("#cmodal").hidden)return;const d=w.date;loadAvail(d).then(ok=>{if(ok){availOk[d]="done";if(d===w.date)wTimes()}})},45000);
 document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.more")){const id=+d.dataset.sid;d.open?w.open.add(id):w.open.delete(id)}},true);
 document.addEventListener("click",e=>{
   let t;
   if(t=e.target.closest("[data-wc]")){w.cat=t.dataset.wc;wCats();wGrid();return}
-  if(t=e.target.closest("[data-ws]")){const id=+t.dataset.ws;w.cart.has(id)?w.cart.delete(id):w.cart.add(id);wGrid();wSum();return}
-  if(t=e.target.closest("[data-wt]")){w.time=+t.dataset.wt;wTimes();wSum();return}
+  if(t=e.target.closest("[data-ws]")){const id=+t.dataset.ws;w.cart.has(id)?w.cart.delete(id):w.cart.add(id);wGrid();wSum();wTimes();return}
+  if(t=e.target.closest("[data-wt]")){const m=+t.dataset.wt;w.time=w.time===m?null:m;$("#werr").textContent="";wTimes();wSum();return}
+  if(t=e.target.closest("[data-wp]")){w.pro=t.dataset.wp?+t.dataset.wp:null;proOpen(false);$("#wprob").focus();wTimes();wSum();return}
   if(t=e.target.closest("[data-jump]")){const el=document.getElementById(t.dataset.jump);if(el)$("#siteScroll").scrollTo({top:el.offsetTop-70,behavior:"smooth"});return}
 });
-$("#wpro").addEventListener("change",()=>{w.time=null;wTimes();wSum()});
 $("#cdone").onclick=()=>{$("#cmodal").hidden=true;$("#wnm").value="";$("#wph").value="";$("#wnt").value="";$("#wem").value=""};
-const BOOK_ERR={slot_taken:"Sorry, that time was just taken. Please pick another time.",invalid_phone:"Please enter a phone number we can reach you at.",invalid_name:"Please enter your name.",invalid_email:"Please enter a valid email address.",date_unavailable:"That date is not open for booking yet.",outside_hours:"That time is outside our opening hours.",in_the_past:"That time has already passed. Please pick another.",closed_day:"We are closed on that day. Please pick another date."};
+const BOOK_ERR={slot_taken:"Sorry, that time was just taken. Please pick another time.",invalid_phone:"Please enter a phone number we can reach you at.",invalid_name:"Please enter your name.",invalid_email:"Please enter a valid email address.",date_unavailable:"That date is not open for booking yet.",outside_hours:"That appointment would end after we close. Please pick an earlier time.",too_many_requests:"You already have several bookings with us. Please call us at 410-571-8511 to add more.",in_the_past:"That time has already passed. Please pick another.",closed_day:"We are closed on that day. Please pick another date."};
 const jumpTo=id=>{const el=document.getElementById(id);if(el)$("#siteScroll").scrollTo({top:el.offsetTop-70,behavior:"smooth"})};
 $("#wconfirm").onclick=async()=>{
   const err=$("#werr");err.textContent="";
@@ -1044,21 +1111,20 @@ $("#wconfirm").onclick=async()=>{
   if(!em||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err.textContent=em?"That email does not look right. Please check it.":"Please enter your email.";$("#wem").focus();return}
   const dg=phone.replace(/\D/g,"");
   if(dg.length<10||dg.length>11){err.textContent="Please enter a phone number we can reach you at.";$("#wph").focus();return}
-  const btn=$("#wconfirm");btn.disabled=true;btn.textContent="Sending...";
-  const pro=$("#wpro").value,tech=techs.find(t=>t.n===pro);
-  const {data,error}=await sb.rpc("request_booking",{p_name:name,p_phone:phone,p_services:[...w.cart],p_day:ymd(w.date),p_start_min:w.time,p_staff_id:pro==="Any professional"||!tech?null:tech.id,p_notes:$("#wnt").value.trim()||null,p_email:$("#wem").value.trim()||null});
-  btn.textContent="Request booking";btn.disabled=false;
+  const btn=$("#wconfirm");btn.disabled=true;btn.textContent="Booking...";
+  const {data,error}=await sb.rpc("request_booking",{p_name:name,p_phone:phone,p_services:[...w.cart],p_day:ymd(w.date),p_start_min:w.time,p_staff_id:w.pro,p_notes:$("#wnt").value.trim()||null,p_email:$("#wem").value.trim()||null});
+  btn.textContent="Book appointment";btn.disabled=false;
   availOk[w.date]=null;
   if(error||!data){
-    err.textContent=BOOK_ERR[error&&error.message]||"We could not send your request. Please try again, or call us at 410-571-8511.";
+    err.textContent=BOOK_ERR[error&&error.message]||"We could not book that. Please try again, or call us at 410-571-8511.";
     if(error&&error.message==="slot_taken")w.time=null;
     wSum();wTimes();return;
   }
   const names=[...w.cart].map(id=>svc(id).n).join(", ");
   $("#cmsg").textContent="Thank you, "+name+".";
-  $("#csum").innerHTML="<b>"+esc(fmtD(w.date))+" at "+esc(fmtT(w.time))+"</b><br>"+esc(names)+"<br>With "+esc(data.staff_name);
+  $("#csum").innerHTML="<b>"+esc(fmtD(w.date))+" at "+esc(fmtT(w.time))+"</b><br>"+esc(names)+"<br>With "+esc(data.staff_name||"the first available technician")+"<br>Confirmation code: <b>"+esc(data.code||bCode(data.id))+"</b>";
   $("#cmodal").hidden=false;
-  w.cart.clear();w.time=null;wGrid();wSum();wTimes();
+  w.cart.clear();w.time=null;w.pro=null;wGrid();wSum();wTimes();
 };
 
 /* ---- admin ---- */
@@ -1088,7 +1154,7 @@ document.addEventListener("click",e=>{
 function bookingRow(b,showDate){
   const acts=b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`
     :b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:"";
-  return `<div class="item"><div class="time-col">${showDate?fmtD(b.date).replace(/^\w+, /,""):fmtT(b.start)}</div><div class="who"><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<span>${esc(bSvc(b))}${showDate?" · "+fmtT(b.start):""}${b.phone?" · "+esc(b.phone):""}${b.email?" · "+esc(b.email):""}</span>${b.notes?`<span class="bn">Note: ${esc(b.notes)}</span>`:""}</div><span class="tag ${b.status}">${b.status}</span><div class="actions">${acts}<button class="mini" data-edit="${b.id}">Edit</button></div></div>`;
+  return `<div class="item"><div class="time-col">${showDate?fmtD(b.date).replace(/^\w+, /,""):fmtT(b.start)}</div><div class="who"><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<span>${esc(bSvc(b))}${b.pro?" with "+esc(b.pro):" · needs a tech"}${showDate?" · "+fmtT(b.start):""}${b.phone?" · "+esc(b.phone):""}${b.email?" · "+esc(b.email):""}</span>${b.notes?`<span class="bn">Note: ${esc(b.notes)}</span>`:""}</div><span class="tag ${b.status}">${b.status}</span><div class="actions">${acts}<button class="mini" data-edit="${b.id}">Edit</button></div></div>`;
 }
 function fmtRange(r){return r.from===r.to?fmtD(r.from):fmtD(r.from)+" to "+fmtD(r.to)}
 function renderTechs(){
@@ -1136,7 +1202,7 @@ document.addEventListener("click",async e=>{
   renderTechs();wTimes();
 });
 function renderAdmin(){
-  renderTechs();
+  renderTechs();renderAssign();
   const live=bookings.filter(b=>b.status!=="Cancelled");
   const today=live.filter(b=>b.date===TODAY).sort((a,b)=>a.start-b.start);
   const pend=bookings.filter(b=>b.status==="Pending").sort((a,b)=>a.date-b.date||a.start-b.start);
@@ -1144,14 +1210,35 @@ function renderAdmin(){
   $("#todayLabel").textContent=new Date(TODAY).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
   const wkEnd=addDays(TODAY,7);
   const rev=live.filter(b=>b.date>=TODAY&&b.date<wkEnd).reduce((a,b)=>a+bTot(b),0);
-  $("#tiles").innerHTML=[["Today",today.length+" bookings"],["Next 7 days",money(rev)],["Awaiting answer",pend.length],["Booked hours today",(today.reduce((a,b)=>a+b.dur,0)/60).toFixed(1)]]
+  $("#tiles").innerHTML=[["Today",today.length+" bookings"],["Next 7 days",money(rev)],["Upcoming bookings",live.filter(b=>b.date>=TODAY&&!b.test).length],["Booked hours today",(today.reduce((a,b)=>a+b.dur,0)/60).toFixed(1)]]
     .map(([k,v])=>`<div class="tile"><small>${k}</small><strong>${v}</strong></div>`).join("");
   $("#todayList").innerHTML=today.length?today.map(b=>bookingRow(b)).join(""):`<div class="empty">Nothing booked today.</div>`;
-  $("#pendList").innerHTML=pend.length?pend.map(b=>bookingRow(b,true)).join(""):`<div class="empty">All caught up.</div>`;
+  const next=[...pend,...live.filter(b=>b.date>TODAY&&b.status==="Confirmed").sort((a,b)=>a.date-b.date||a.start-b.start)].slice(0,8);
+  $("#pendList").innerHTML=next.length?next.map(b=>bookingRow(b,true)).join(""):`<div class="empty">No upcoming bookings yet.</div>`;
   renderCal();
-  $("#btable").innerHTML=[...bookings].reverse().map(b=>`<tr><td><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<br><small>${esc(b.phone||"")}${b.email?" · "+esc(b.email):""}</small>${b.notes?`<br><small class="bn" style="color:var(--gold-deep)">Note: ${esc(b.notes)}</small>`:""}</td><td>${esc(bSvc(b))}</td><td>${fmtD(b.date)}, ${fmtT(b.start)}</td><td>${money(bTot(b))}${plus(b.ids)}</td><td><span class="tag ${b.status}">${b.status}</span></td><td><div class="actions">${b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`:b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:""}<button class="mini" data-edit="${b.id}">Edit</button></div></td></tr>`).join("");
+  $("#btable").innerHTML=[...bookings].reverse().map(b=>`<tr><td><b>${esc(b.name)}</b>${b.test?' <span class="tag">Test</span>':""}<br><small>Code ${bCode(b.id)}</small><br><small>${esc(b.phone||"")}${b.email?" · "+esc(b.email):""}</small>${b.notes?`<br><small class="bn" style="color:var(--gold-deep)">Note: ${esc(b.notes)}</small>`:""}</td><td>${esc(bSvc(b))}</td><td>${fmtD(b.date)}, ${fmtT(b.start)}</td><td>${money(bTot(b))}${plus(b.ids)}</td><td><span class="tag ${b.status}">${b.status}</span></td><td><div class="actions">${b.status==="Pending"?`<button class="mini" data-id="${b.id}" data-st="Confirmed">Confirm</button><button class="mini" data-id="${b.id}" data-st="Cancelled">Decline</button>`:b.status==="Confirmed"?`<button class="mini" data-id="${b.id}" data-st="Cancelled">Cancel</button>`:""}<button class="mini" data-edit="${b.id}">Edit</button></div></td></tr>`).join("");
   $("#stable").innerHTML=SERVICES.map((s,i)=>`<tr><td><b>${esc(s.n)}</b>${s.t?`<br><small style="color:var(--steel)">${esc(s.t.length>70?s.t.slice(0,70)+"...":s.t)}</small>`:""}</td><td>${esc(s.c)}</td><td>${esc(price(s))}</td><td>${s.d} min</td><td><button class="tgl ${s.on?"on":""}" data-tg="${s.id}" role="switch" aria-checked="${s.on}" aria-label="Show ${esc(s.n)}"></button></td><td><div class="actions"><button class="mini" data-mv="${s.id}:-1" aria-label="Move up">&uarr;</button><button class="mini" data-mv="${s.id}:1" aria-label="Move down">&darr;</button><button class="mini" data-es="${s.id}">Edit</button></div></td></tr>`).join("");
 }
+const needTech=()=>bookings.filter(b=>!b.pro&&!b.test&&b.date>=TODAY&&["Pending","Confirmed"].includes(b.status)).sort((a,b)=>a.date-b.date||a.start-b.start);
+function renderAssign(){
+  const un=needTech(),bd=$("#unBadge");bd.textContent=un.length;bd.style.display=un.length?"":"none";
+  if($("#unList").contains(document.activeElement)&&document.activeElement.tagName==="SELECT")return;
+  const kept={};document.querySelectorAll("#unList select").forEach(s=>kept[s.dataset.un]=s.value);
+  $("#unList").innerHTML=un.length?un.map(b=>{
+    const opts=techs.filter(t=>!t.left).map(t=>{const off=techOff(t,b.date),o=off?null:bookings.find(x=>x.id!==b.id&&x.pro===t.n&&x.date===b.date&&["Pending","Confirmed"].includes(x.status)&&x.start<b.start+b.dur&&b.start<x.start+x.dur);
+      return {t,why:off?"off this day":o?"booked at "+fmtT(o.start):""}});
+    return `<div class="item unrow"><div class="time-col" style="width:84px">${esc(fmtD(b.date))}<br>${fmtT(b.start)}</div><div class="who"><b>${esc(b.name)}</b><span>${esc(bSvc(b))} · ${b.dur} min${b.phone?" · "+esc(b.phone):""}</span>${b.notes?`<span class="bn">Note: ${esc(b.notes)}</span>`:""}</div><div class="actions"><select data-un="${esc(b.id)}" aria-label="Technician for ${esc(b.name)}"><option value="">Choose a tech</option>${opts.map(({t,why})=>`<option value="${t.id}" ${why?"disabled":""} ${!why&&String(t.id)===kept[b.id]?"selected":""}>${esc(t.n)}${why?" ("+esc(why)+")":""}</option>`).join("")}</select><button class="mini" data-give="${esc(b.id)}">Assign</button></div></div>`}).join(""):`<div class="empty">Every booking has a technician.</div>`;
+}
+document.addEventListener("click",async e=>{
+  const g=e.target.closest("[data-give]");if(!g)return;
+  const b=bookings.find(x=>x.id===g.dataset.give),s=[...document.querySelectorAll("#unList select")].find(x=>x.dataset.un===g.dataset.give);
+  const t=s&&techs.find(x=>String(x.id)===s.value);
+  if(!b)return;if(!t){toast("Choose a technician first.");s&&s.focus();return}
+  g.disabled=true;
+  const {data,error}=await sb.from("bookings").update({staff_id:t.id}).eq("id",b.id).select("id");
+  if(error||!data||!data.length){g.disabled=false;toast(error&&error.code==="23P01"?t.n+" was just booked at that time. Please pick someone else.":"That was not saved. Please try again.");if(error&&error.code==="23P01")loadOwner();return}
+  b.pro=t.n;b.sid=t.id;renderAdmin();wTimes();toast(b.name+" is now with "+t.n+".");
+});
 /* ---- calendar: week or by-technician, drag to move, click to edit ---- */
 const CAL0=480,CAL1=1260;
 const TCOL=["#7d848e","#8a6a2b","#587566","#a2691a","#5b6f9c","#9c5b7a"];
@@ -1340,11 +1427,14 @@ document.addEventListener("click",async e=>{
 
 /* ---- site settings, hours, closed dates ---- */
 const minToTime=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+let PRIV=null;
+async function loadPriv(){const {data}=await sb.from("owner_settings").select("alert_emails,reply_to").eq("id",1).maybeSingle();PRIV=data||null;if(PRIV){$("#sAlert").value=PRIV.alert_emails.join(", ");$("#sReply").value=PRIV.reply_to}}
 function renderSite(){
+  loadPriv();
   const g=SET||{};
   $("#sName").value=g.business_name||"";$("#sPhone").value=g.phone||"";$("#sEmail").value=g.email||"";$("#sAddr1").value=g.address_line1||"";$("#sAddr2").value=g.address_line2||"";
   $("#sEye").value=g.hero_eyebrow||"";$("#sTitle").value=g.hero_title||"";$("#sWalk").value=g.walkin_text==null?"":g.walkin_text;$("#sHero").value=g.hero_text||"";$("#sAbout1").value=g.about_1||"";$("#sAbout2").value=g.about_2||"";
-  $("#sOpens").value=g.booking_opens_on||"";$("#sMaxd").value=g.max_days_ahead||365;
+  $("#sOpens").value=g.booking_opens_on||"";$("#sMaxd").value=g.max_days_ahead||365;$("#sCut").value=g.cancel_cutoff_hours??2;
   $("#hoursRows").innerHTML=[1,2,3,4,5,6,0].map(d=>{const h=HOURS[d];return `<div class="mrow" style="margin:6px 0;flex-wrap:wrap"><b style="width:100px">${DNAMES[d]}</b><input type="time" step="1800" min="08:00" max="21:00" id="ho${d}" value="${minToTime(h.o)}" style="width:auto"><span>to</span><input type="time" step="1800" min="08:00" max="21:00" id="hc${d}" value="${minToTime(h.c)}" style="width:auto"><label class="sli" style="margin:0 0 0 8px"><input type="checkbox" id="hx${d}" ${h.x?"checked":""}> Closed</label></div>`}).join("");
   $("#closureList").innerHTML=CLOSURES.length?CLOSURES.map(c=>`<div class="item"><div class="time-col" style="width:110px">${esc(fmtD(parseDay(c.on_date)))}</div><div class="who"><b>${esc(c.reason||"Closed")}</b></div><div class="actions"><button class="mini" data-cx="${esc(c.on_date)}">Remove</button></div></div>`).join(""):'<div class="empty">No closed dates.</div>';
 }
@@ -1352,10 +1442,16 @@ $("#siteForm").onsubmit=async e=>{
   e.preventDefault();const err=$("#siteErr");err.textContent="";
   const maxd=parseInt($("#sMaxd").value,10);
   if(!$("#sOpens").value||!(maxd>=1&&maxd<=730)){err.textContent="Choose when booking opens and a number of days from 1 to 730.";return}
-  const row={business_name:$("#sName").value.trim(),phone:$("#sPhone").value.trim(),email:$("#sEmail").value.trim(),address_line1:$("#sAddr1").value.trim(),address_line2:$("#sAddr2").value.trim(),hero_eyebrow:$("#sEye").value.trim(),hero_title:$("#sTitle").value.trim(),walkin_text:$("#sWalk").value.trim(),hero_text:$("#sHero").value.trim(),about_1:$("#sAbout1").value.trim(),about_2:$("#sAbout2").value.trim(),booking_opens_on:$("#sOpens").value,max_days_ahead:maxd,updated_at:new Date().toISOString()};
+  const cut=Number($("#sCut").value),okMail=x=>/^[^@\s,]+@[^@\s,]+\.[^@\s,]+$/.test(x);
+  if($("#sCut").value===""||!Number.isInteger(cut)||cut<0||cut>168){err.textContent="Choose a cancel time from 0 to 168 hours.";return}
+  const alerts=[...new Set($("#sAlert").value.split(/[\s,;]+/).filter(Boolean))],reply=$("#sReply").value.trim();
+  if(PRIV&&(alerts.length>5||!alerts.every(okMail)||(reply&&!okMail(reply)))){err.textContent="Check the booking email addresses. You can list up to 5.";return}
+  const row={business_name:$("#sName").value.trim(),phone:$("#sPhone").value.trim(),email:$("#sEmail").value.trim(),address_line1:$("#sAddr1").value.trim(),address_line2:$("#sAddr2").value.trim(),hero_eyebrow:$("#sEye").value.trim(),hero_title:$("#sTitle").value.trim(),walkin_text:$("#sWalk").value.trim(),hero_text:$("#sHero").value.trim(),about_1:$("#sAbout1").value.trim(),about_2:$("#sAbout2").value.trim(),booking_opens_on:$("#sOpens").value,max_days_ahead:maxd,cancel_cutoff_hours:cut,updated_at:new Date().toISOString()};
   const {data,error}=await sb.from("site_settings").update(row).eq("id",1).select("*");
   if(error||!data||!data.length){err.textContent="Could not save. Please try again.";return}
-  applySettings(data[0]);refreshBooking();toast("Saved. The website is updated.");
+  applySettings(data[0]);refreshBooking();
+  if(PRIV){const q=await sb.from("owner_settings").update({alert_emails:alerts,reply_to:reply}).eq("id",1).select("id");if(q.error||!q.data||!q.data.length){err.textContent="The website was saved, but the booking emails were not. Please try again.";return}}
+  toast("Saved. The website is updated.");
 };
 $("#hoursForm").onsubmit=async e=>{
   e.preventDefault();const err=$("#hoursErr");err.textContent="";
