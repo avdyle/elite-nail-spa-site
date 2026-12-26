@@ -107,7 +107,12 @@ body.dev .screen{border-radius:16px;border:1px solid var(--silver);box-shadow:0 
 .time{border:1px solid var(--silver);border-radius:12px;padding:10px 0;font-size:13px;font-weight:600;text-align:center}
 .time.on{background:var(--graphite);color:#fff;border-color:var(--graphite)}
 .time[disabled]{opacity:.35;text-decoration:line-through;cursor:not-allowed}
-.pros{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:8px;margin:6px 0 16px}
+.prodd{position:relative;margin:6px 0 16px}
+.prob{width:100%;display:flex;align-items:center;gap:10px;border:1px solid var(--silver);border-radius:12px;background:var(--paper);padding:10px 16px;text-align:left;font-size:14px;line-height:1.3}
+.prob>span{flex:1;min-width:0}.prob b{font-weight:600;display:block}.prob small{font-size:12px;color:var(--steel)}
+.prob svg{flex:none;transition:transform .15s}.prob[aria-expanded=true]{border-color:var(--graphite)}.prob[aria-expanded=true] svg{transform:rotate(180deg)}
+.pros{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:8px;position:absolute;z-index:4;left:0;right:0;top:calc(100% + 6px);padding:10px;background:var(--paper);border:1px solid var(--silver);border-radius:14px;box-shadow:0 14px 34px rgba(20,24,30,.16)}
+.pros[hidden]{display:none}
 .pro{border:1px solid var(--silver);border-radius:12px;padding:9px 10px;font-size:13px;font-weight:600;text-align:left;line-height:1.3;background:var(--paper)}
 .pro small{display:block;font-size:11px;font-weight:500;color:var(--steel)}
 .pro.on{background:var(--graphite);color:#fff;border-color:var(--graphite)}.pro.on small{color:#d5d8dd}
@@ -459,7 +464,8 @@ html,body{height:100%;width:100%;max-width:100%;overflow-x:hidden;overscroll-beh
           <div class="strip" id="wstrip" role="listbox" aria-label="Choose a day, swipe sideways for more days"></div>
           <p class="note" style="margin:6px 0 12px">Swipe sideways to see more days.</p>
           <div class="flab" id="wprol">Nail technician</div>
-          <div class="pros" id="wpros" role="group" aria-labelledby="wprol"></div>
+          <div class="prodd" id="wprodd"><button type="button" class="prob" id="wprob" aria-expanded="false" aria-controls="wpros" aria-describedby="wprol"><span id="wprot"><b>Any available</b><small>First open tech</small></span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 5 7 9.5 11.5 5"/></svg></button>
+          <div class="pros" id="wpros" role="group" aria-labelledby="wprol" hidden></div></div>
           <div class="flab" id="wtimel">Time</div>
           <div class="times" id="wtimes" role="group" aria-labelledby="wtimel" style="margin-top:6px"></div>
           <p class="note" id="wtnote" role="status" style="margin-top:10px">Crossed-out times and technicians are already booked.</p>
@@ -984,12 +990,18 @@ function wPro(ready){
   if(ready&&w.pro!=null&&(!proT()||why(proT())))w.pro=null;
   $("#wpros").innerHTML=`<button type="button" class="pro ${w.pro==null?"on":""}" data-wp="" aria-pressed="${w.pro==null}"><b>Any available</b><small>First open tech</small></button>`+
     techs.filter(t=>!t.left).map(t=>{const x=why(t),on=w.pro===t.id;return `<button type="button" class="pro ${on?"on":""}" data-wp="${t.id}" aria-pressed="${on}" ${x||!ready?"disabled":""}><b>${esc(t.n)}</b><small>${esc(x||(!ready?"Checking...":w.time!=null?"Open at "+fmtT(w.time):"Has openings"))}</small></button>`}).join("");
+  $("#wprot").innerHTML=$("#wpros .pro.on").innerHTML;
 }
+const proOpen=on=>{$("#wpros").hidden=!on;$("#wprob").setAttribute("aria-expanded",on)};
+$("#wprob").onclick=()=>proOpen($("#wpros").hidden);
+document.addEventListener("click",e=>{if(!$("#wpros").hidden&&!e.target.closest("#wprodd")&&e.target.isConnected)proOpen(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#wpros").hidden){proOpen(false);$("#wprob").focus()}});
 const WNOTE="Crossed-out times and technicians aren't open for this booking.";
 function wTimes(){
   if(!isOwner&&!availOk[w.date]){const d=w.date;availOk[d]="loading";loadAvail(d).then(ok=>{availOk[d]=ok?"done":null;if(ok)wTimes();else if(d===w.date)$("#wtnote").textContent="We could not check open times. Please call us at 410-571-8511."})}
   const ready=isOwner||availOk[w.date]==="done";
-  if(dayClosed(w.date)){$("#wpros").innerHTML="";$("#wtimes").innerHTML='<div class="note">We are closed on this day. Please choose another date.</div>';return}
+  $("#wprodd").hidden=$("#wprol").hidden=dayClosed(w.date);
+  if(dayClosed(w.date)){$("#wtimes").innerHTML='<div class="note">We are closed on this day. Please choose another date.</div>';return}
   const len=wLen();
   const free=(m,t)=>techAvail(t,w.date)&&!techBusy(t,w.date,m,len);
   const slots=daySlots(len).map(x=>({m:x.m,ok:ready&&x.ok&&techs.some(t=>(w.pro==null||t.id===w.pro)&&free(x.m,t))}));
@@ -1008,7 +1020,7 @@ document.addEventListener("click",e=>{
   if(t=e.target.closest("[data-wc]")){w.cat=t.dataset.wc;wCats();wGrid();return}
   if(t=e.target.closest("[data-ws]")){const id=+t.dataset.ws;w.cart.has(id)?w.cart.delete(id):w.cart.add(id);wGrid();wSum();wTimes();return}
   if(t=e.target.closest("[data-wt]")){const m=+t.dataset.wt;w.time=w.time===m?null:m;$("#werr").textContent="";wTimes();wSum();return}
-  if(t=e.target.closest("[data-wp]")){w.pro=t.dataset.wp?+t.dataset.wp:null;wTimes();wSum();return}
+  if(t=e.target.closest("[data-wp]")){w.pro=t.dataset.wp?+t.dataset.wp:null;proOpen(false);$("#wprob").focus();wTimes();wSum();return}
   if(t=e.target.closest("[data-jump]")){const el=document.getElementById(t.dataset.jump);if(el)$("#siteScroll").scrollTo({top:el.offsetTop-70,behavior:"smooth"});return}
 });
 $("#cdone").onclick=()=>{$("#cmodal").hidden=true;$("#wnm").value="";$("#wph").value="";$("#wnt").value="";$("#wem").value=""};
